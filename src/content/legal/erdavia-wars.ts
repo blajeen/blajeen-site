@@ -21,6 +21,12 @@ const base = {
   relacionados,
 } as const;
 
+const atualizacaoNuvem = {
+  definido: true,
+  valor: '29 de novembro de 2026',
+  fonte: 'Documentação e código do Erdavia Wars, em 29 de novembro de 2026.',
+} as const;
+
 const contato = (rotulo: string, assunto: string) => ({
   tipo: 'contato' as const,
   rotulo,
@@ -30,24 +36,69 @@ const contato = (rotulo: string, assunto: string) => ({
 
 export const privacidadeErdaviaWars: LegalDocument = {
   ...base,
+  atualizacao: atualizacaoNuvem,
   rota: ROTAS.erdaviaWarsPrivacidade,
   kind: 'privacidade',
   titulo: 'Política de Privacidade do Erdavia Wars',
-  resumo: 'Como o protótipo guarda o progresso e as preferências, e como falar com o estúdio sobre dados pessoais.',
+  resumo: 'Como o Erdavia Wars usa sua conta de convidado, guarda seu progresso na nuvem e coleta dados de uso, e como pedir a exclusão dos dados.',
   secoes: [
     {
       id: 'versao',
       titulo: 'Versão em desenvolvimento',
       blocos: [
-        { tipo: 'destaque', texto: 'O Erdavia Wars ainda está em desenvolvimento. Esta política descreve a versão de teste com acesso local como convidado.' },
+        { tipo: 'destaque', texto: 'O Erdavia Wars ainda está em desenvolvimento. Esta política descreve a versão de teste com conta de convidado e progresso na nuvem.' },
       ],
     },
     {
-      id: 'dados-locais',
-      titulo: 'Progresso e preferências',
+      id: 'conta',
+      titulo: 'Conta de convidado',
       blocos: [
-        { tipo: 'paragrafo', texto: 'O protótipo guarda no aparelho o progresso, o baralho e as preferências, como idioma, música, sons e vibração, para que você possa continuar de onde parou e manter seus ajustes.' },
-        { tipo: 'paragrafo', texto: 'Na versão descrita aqui, a sessão de convidado é local. As condições de login online, sincronização e compras serão detalhadas nesta página antes de esses recursos serem oferecidos ao público.' },
+        { tipo: 'paragrafo', texto: 'Ao abrir o jogo, o Erdavia Wars cria uma conta anônima de convidado no Unity Gaming Services, da Unity Technologies. Essa conta tem um identificador anônimo e não contém seu nome, e-mail ou telefone.' },
+        { tipo: 'paragrafo', texto: 'Quando o login com Google Play Games ou Apple estiver disponível, você poderá usá-lo para vincular seu progresso à conta escolhida. Esse vínculo é opcional.' },
+      ],
+    },
+    {
+      id: 'progresso-na-nuvem',
+      titulo: 'Progresso na nuvem',
+      blocos: [
+        { tipo: 'paragrafo', texto: 'O jogo guarda seu progresso, baralho, preferências e o nome que você escolhe dentro do jogo no Unity Cloud Save. Esses dados ficam ligados ao identificador anônimo da sua conta para que você possa recuperar seu progresso ao trocar de aparelho.' },
+      ],
+    },
+    {
+      id: 'telemetria',
+      titulo: 'Dados de uso (telemetria)',
+      blocos: [
+        { tipo: 'paragrafo', texto: 'Quando a telemetria está ligada, o jogo registra:' },
+        {
+          tipo: 'lista',
+          itens: [
+            'a primeira abertura do jogo e os passos do tutorial',
+            'o fim de cada partida, com a duração, o resultado (vitória ou derrota), o nível do adversário e as cartas usadas',
+            'o lugar alcançado na Estrada',
+            'os dias em que você abriu o jogo e se alguma abertura ocorreu por uma notificação',
+          ],
+        },
+        { tipo: 'paragrafo', texto: 'O jogo só envia esses dados depois que a conta de convidado é criada. Usamos os dados apenas para melhorar o jogo. O jogo não exibe anúncios, e a Blajeen Labs não vende esses dados nem os repassa a terceiros para uso próprio.' },
+        { tipo: 'paragrafo', texto: 'Você pode desligar a coleta a qualquer momento em Ajustes › Telemetria. Se a idade informada no início for menor que 13 anos, a telemetria fica desligada desde o início e o jogo apaga os registros que tiver reunido antes da resposta.' },
+      ],
+    },
+    {
+      id: 'notificacoes',
+      titulo: 'Notificações',
+      blocos: [
+        { tipo: 'paragrafo', texto: 'O próprio aparelho agenda as notificações do jogo. Elas só aparecem com a permissão do sistema. Você pode desligá-las nos ajustes do jogo ou do aparelho.' },
+      ],
+    },
+    {
+      id: 'compras',
+      titulo: 'Compras',
+      blocos: [{ tipo: 'paragrafo', texto: 'A loja dentro do jogo ainda não cobra dinheiro real.' }],
+    },
+    {
+      id: 'exclusao',
+      titulo: 'Exclusão de conta e dados',
+      blocos: [
+        { tipo: 'paragrafo', texto: 'Em Ajustes, escolha “Apagar meus dados”. O jogo apaga os dados na nuvem e, em seguida, a conta. Você também pode solicitar a exclusão pela página “Excluir conta do Erdavia Wars”, nos links desta página, ou pelo contato abaixo.' },
       ],
     },
     {
@@ -61,11 +112,12 @@ export const privacidadeErdaviaWars: LegalDocument = {
     },
   ],
   metaTitulo: 'Privacidade do Erdavia Wars — Blajeen Labs',
-  metaDescricao: 'Política do Erdavia Wars em desenvolvimento sobre progresso local, preferências e direitos de privacidade.',
+  metaDescricao: 'Política do Erdavia Wars sobre conta de convidado, progresso na nuvem, telemetria e exclusão de dados.',
 };
 
 export const termosErdaviaWars: LegalDocument = {
   ...base,
+  atualizacao: atualizacaoNuvem,
   rota: ROTAS.erdaviaWarsTermos,
   kind: 'termos',
   titulo: 'Termos de Uso do Erdavia Wars',
@@ -82,8 +134,15 @@ export const termosErdaviaWars: LegalDocument = {
       id: 'testes',
       titulo: 'Versões de teste',
       blocos: [
-        { tipo: 'paragrafo', texto: 'As versões de teste podem mudar entre atualizações, inclusive as regras, as cartas e o progresso salvo. A versão descrita aqui guarda o progresso de convidado no aparelho.' },
+        { tipo: 'paragrafo', texto: 'As versões de teste podem mudar entre atualizações, inclusive as regras, as cartas e o progresso salvo.' },
         { tipo: 'paragrafo', texto: 'Esta página será atualizada antes do lançamento, com as condições dos recursos que estiverem disponíveis.' },
+      ],
+    },
+    {
+      id: 'conta-e-progresso',
+      titulo: 'Conta e progresso',
+      blocos: [
+        { tipo: 'paragrafo', texto: 'Ao abrir o jogo, você entra com uma conta anônima de convidado. O jogo sincroniza o progresso, o baralho, as preferências e o nome escolhido no jogo com a nuvem. Quando o login com Google Play Games ou Apple estiver disponível, você poderá usá-lo para vincular seu progresso à conta escolhida.' },
       ],
     },
     { id: 'contato', titulo: 'Dúvidas', blocos: [contato('Contato da Blajeen Labs', 'Erdavia Wars - Termos')] },
@@ -121,25 +180,26 @@ export const suporteErdaviaWars: LegalDocument = {
 
 export const exclusaoErdaviaWars: LegalDocument = {
   ...base,
+  atualizacao: atualizacaoNuvem,
   rota: ROTAS.erdaviaWarsExclusao,
   kind: 'exclusao',
   titulo: 'Excluir conta e dados do Erdavia Wars',
-  resumo: 'Como apagar os dados de convidado da versão de teste ou enviar um pedido de exclusão ao estúdio.',
+  resumo: 'Apague sua conta e seus dados do Erdavia Wars pelo jogo ou solicite a exclusão ao estúdio.',
   secoes: [
     {
       id: 'pedido',
       titulo: 'Pedir exclusão pela web',
       blocos: [
-        { tipo: 'paragrafo', texto: 'Se você enviou dados ao suporte ou precisa de ajuda com uma versão de teste, envie um pedido por e-mail. Informe a versão do jogo e descreva o que deseja apagar.' },
-        contato('Solicitar exclusão de dados', 'Erdavia Wars - Pedido de exclusão de dados'),
+        { tipo: 'paragrafo', texto: 'Para pedir a exclusão da sua conta e dos dados associados, envie um e-mail à Blajeen Labs pelo link abaixo. Informe a versão do jogo, se souber, e descreva o que deseja apagar.' },
+        contato('Solicitar exclusão de conta e dados', 'Erdavia Wars - Pedido de exclusão de dados'),
       ],
     },
     {
       id: 'aparelho',
-      titulo: 'Apagar o progresso de convidado',
+      titulo: 'Apagar a conta pelo jogo',
       blocos: [
-        { tipo: 'passos', itens: ['Abra o Erdavia Wars no aparelho em que jogou.', 'Entre em Ajustes e selecione Apagar dados.', 'Confirme a exclusão.'] },
-        { tipo: 'paragrafo', texto: 'A exclusão local apaga o progresso e as preferências daquela instalação. Se você jogou como convidado local, a sessão fica no aparelho e não há uma conta online associada a ela.' },
+        { tipo: 'passos', itens: ['Abra o Erdavia Wars no aparelho em que jogou.', 'Entre em Ajustes e selecione “Apagar meus dados”.', 'Confirme a exclusão.'] },
+        { tipo: 'paragrafo', texto: 'O jogo reinicia seu progresso no aparelho e apaga da nuvem o progresso, o baralho, as preferências, o nome escolhido no jogo e os dados de telemetria associados à conta. Depois, apaga a conta. Se o aparelho estiver sem conexão, o jogo tenta concluir o pedido quando voltar a se conectar.' },
       ],
     },
     {
@@ -151,5 +211,5 @@ export const exclusaoErdaviaWars: LegalDocument = {
     },
   ],
   metaTitulo: 'Excluir conta do Erdavia Wars — Blajeen Labs',
-  metaDescricao: 'Apague o progresso local do Erdavia Wars ou envie um pedido de exclusão de dados ao estúdio.',
+  metaDescricao: 'Exclua sua conta e seus dados do Erdavia Wars pelo jogo ou envie um pedido à Blajeen Labs.',
 };

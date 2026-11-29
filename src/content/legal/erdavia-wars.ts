@@ -61,7 +61,7 @@ export const privacidadeErdaviaWars: LegalDocument = {
       id: 'progresso-na-nuvem',
       titulo: 'Progresso na nuvem',
       blocos: [
-        { tipo: 'paragrafo', texto: 'O jogo guarda seu progresso, baralho, preferências e o nome que você escolhe dentro do jogo no Unity Cloud Save. Esses dados ficam ligados ao identificador anônimo da sua conta para que você possa recuperar seu progresso ao trocar de aparelho.' },
+        { tipo: 'paragrafo', texto: 'O jogo guarda seu progresso, baralho, preferências e o nome que você escolhe dentro do jogo no Unity Cloud Save. Esses dados ficam ligados ao identificador anônimo da sua conta. Para recuperar o progresso ao trocar de aparelho, vincule a conta de convidado ao Google Play Games ou à Apple quando essa opção estiver disponível.' },
       ],
     },
     {
@@ -79,7 +79,7 @@ export const privacidadeErdaviaWars: LegalDocument = {
           ],
         },
         { tipo: 'paragrafo', texto: 'O jogo só envia esses dados depois que a conta de convidado é criada. Usamos os dados apenas para melhorar o jogo. O jogo não exibe anúncios, e a Blajeen Labs não vende esses dados nem os repassa a terceiros para uso próprio.' },
-        { tipo: 'paragrafo', texto: 'Você pode desligar a coleta a qualquer momento em Ajustes › Telemetria. Se a idade informada no início for menor que 13 anos, a telemetria fica desligada desde o início e o jogo apaga os registros que tiver reunido antes da resposta.' },
+        { tipo: 'paragrafo', texto: 'Você pode desligar a coleta a qualquer momento em Ajustes › Telemetria. Se a idade informada no início for menor que 13 anos, o jogo desliga a telemetria e apaga os registros que tiver reunido antes da resposta.' },
       ],
     },
     {

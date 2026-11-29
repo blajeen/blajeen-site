@@ -6,7 +6,7 @@ import styles from './MorvelioAnalytics.module.css';
 export type MorvelioTab = { id: string; label: string; content: ReactNode };
 
 /** Abas do APG (setas, Home, End; só a aba atual entra no Tab). A aba aberta fica no hash do link. */
-export function MorvelioTabs({ tabs }: { tabs: MorvelioTab[] }) {
+export function MorvelioTabs({ tabs, label = 'Seções da Analytics do Morvelio' }: { tabs: MorvelioTab[]; label?: string }) {
   const [active, setActive] = useState(tabs[0]!.id);
   const list = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -35,7 +35,7 @@ export function MorvelioTabs({ tabs }: { tabs: MorvelioTab[] }) {
     open(tabs[target]!.id, true);
   }
   return <div ref={root} className={styles.tabsRoot}>
-    <div ref={list} role="tablist" aria-label="Seções da Analytics do Morvelio" className={styles.tabs}>
+    <div ref={list} role="tablist" aria-label={label} className={styles.tabs}>
       {tabs.map((t, i) => <button key={t.id} id={`morvelio-aba-${t.id}`} type="button" role="tab" aria-selected={t.id === active} aria-controls={`morvelio-painel-${t.id}`} tabIndex={t.id === active ? 0 : -1} onClick={() => open(t.id)} onKeyDown={(e) => key(e, i)}>{t.label}</button>)}
     </div>
     {tabs.map((t) => <div key={t.id} id={`morvelio-painel-${t.id}`} role="tabpanel" aria-labelledby={`morvelio-aba-${t.id}`} hidden={t.id !== active} tabIndex={0} className={styles.tabPanel}>{t.content}</div>)}

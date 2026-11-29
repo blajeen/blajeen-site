@@ -7,13 +7,13 @@ import { MorvelioTabs, type MorvelioTab } from './MorvelioTabs';
 import styles from './MorvelioAnalytics.module.css';
 
 function date(value: string) { return new Date(`${value.slice(0, 10)}T12:00:00Z`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' }); }
-function Panel({ title, detail, children }: { title: string; detail?: string; children: ReactNode }) {
+export function Panel({ title, detail, children }: { title: string; detail?: string; children: ReactNode }) {
   return <section className={styles.panel}><header className={styles.panelHeader}><h2>{title}</h2>{detail && <p>{detail}</p>}</header>{children}</section>;
 }
-function State<T>({ source }: { source: Source<T> }) {
+export function State<T>({ source }: { source: Source<T> }) {
   return <p className={styles.empty}>{source.status === 'missing' ? 'Configurar · ' : source.status === 'error' ? 'Indisponível · ' : 'Sem dados · '}{source.message || 'A fonte ainda não publicou números para este período.'}</p>;
 }
-function Trend({ source, title, limit, unit = '%' }: { source: Source<Daily[]>; title: string; limit?: number; unit?: string }) {
+export function Trend({ source, title, limit, unit = '%' }: { source: Source<Daily[]>; title: string; limit?: number; unit?: string }) {
   if (!source.data?.length) return <State source={source} />;
   const data = source.data;
   const end = dateInZone(new Date(), 'America/Los_Angeles');
@@ -48,10 +48,10 @@ function Reviews({ source, title }: { source: Source<Review[]>; title: string })
     </>}
   </Panel>;
 }
-function pct(part: number, whole: number) { return whole ? `${number(100 * part / whole, 0)}%` : '—'; }
+export function pct(part: number, whole: number) { return whole ? `${number(100 * part / whole, 0)}%` : '—'; }
 type Tone = 'good' | 'bad' | 'neutral';
-type Headline = { label: string; value: string; detail: string; tone: Tone; signal?: string };
-function Summary({ items }: { items: Headline[] }) {
+export type Headline = { label: string; value: string; detail: string; tone: Tone; signal?: string };
+export function Summary({ items }: { items: Headline[] }) {
   return <section className={styles.summary} aria-label="Resumo do que importa">{items.map((m) => <div key={m.label} className={`${styles.metric} ${m.tone === 'bad' ? styles.toneBad : m.tone === 'good' ? styles.toneGood : ''}`}>
     <p>{m.label}</p><strong>{m.value}</strong>{m.signal && <span className={styles.signal}>{m.signal}</span>}<small>{m.detail}</small>
   </div>)}</section>;
@@ -75,7 +75,7 @@ function headlines(data: Dashboard): Headline[] {
   }
   return out;
 }
-function Tiles({ items }: { items: Array<{ label: string; value: string; detail: string }> }) {
+export function Tiles({ items }: { items: Array<{ label: string; value: string; detail: string }> }) {
   return <div className={`${styles.unity} ${styles.cohort}`}>{items.map((m) => <section key={m.label}><h3>{m.label}</h3><strong>{m.value}</strong><small>{m.detail}</small></section>)}</div>;
 }
 type Snapshot = NonNullable<Dashboard['unity']['data']>;

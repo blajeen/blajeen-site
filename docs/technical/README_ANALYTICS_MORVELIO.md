@@ -177,6 +177,17 @@ Fontes consultadas em 27/11/2026: [Player Authentication Admin API](https://serv
 [Cloud Save Admin API](https://services.docs.unity.com/cloud-save-admin/v1/),
 [autenticação por service account](https://services.docs.unity.com/docs/service-account-auth/).
 
+## Erdavia Wars (fonte própria)
+
+Rota `/admin/analytics/erdavia` (botões Morvelio ⇄ Erdavia Wars no topo; `?exemplo=1` com números fictícios). Topo com
+o que importa e abas **Funil**, **Retenção** e **Partidas**; sem dados, tudo mostra "Aguardando os primeiros jogadores".
+Nunca se mistura com o Morvelio: projeto do Unity, service account, variáveis `ERDAVIA_UGS_PROJECT_ID`,
+`ERDAVIA_UGS_ENVIRONMENT_ID`, `ERDAVIA_UGS_KEY_ID`, `ERDAVIA_UGS_SECRET`, tabelas `erdavia_accounts` e
+`erdavia_snapshots` (migration 011), sal do hash e cron `/api/cron/erdavia` (`0 10 * * *` = 07:00 Brasília) próprios.
+O coletor é o mesmo do Morvelio (`collect` em `src/lib/analytics/unity.ts`); o Erdavia lê o item Default
+`erdavia_telemetria_v1` de cada conta (`src/lib/analytics/erdavia.ts`). Contrato do registro e passos do PO em
+`erdavia-wars-jogo/docs/erdavia-wars/16_TELEMETRIA.md`.
+
 ## Validar
 
 `npm run typecheck`, `npm run test`, `npm run build`.

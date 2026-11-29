@@ -114,91 +114,109 @@ export function aggregate(rows: AccountRow[], now: number, run: { read: number; 
   };
 }
 
-class RateLimited extends Error {}
-function config() {
-  const project = process.env.UGS_PROJECT_ID?.trim(); const environment = process.env.UGS_ENVIRONMENT_ID?.trim();
-  const key = process.env.UGS_SERVICE_ACCOUNT_KEY_ID?.trim(); const secret = process.env.UGS_SERVICE_ACCOUNT_SECRET?.trim();
-  if (!project || !environment || !key || !secret) throw new MissingConfiguration('Configure UGS_PROJECT_ID, UGS_ENVIRONMENT_ID, UGS_SERVICE_ACCOUNT_KEY_ID e UGS_SERVICE_ACCOUNT_SECRET.');
+export class RateLimited extends Error {}
+export type Ugs = { project: string; environment: string; auth: string };
+/** Credenciais de um projeto do Unity, lidas das variáveis de cada jogo; os jogos nunca dividem chave. */
+export function ugsConfig(names: [string, string, string, string]): Ugs {
+  const [project, environment, key, secret] = names.map((n) => process.env[n]?.trim());
+  if (!project || !environment || !key || !secret) throw new MissingConfiguration(`Configure ${names.slice(0, 3).join(', ')} e ${names[3]}.`);
   return { project, environment, auth: `Basic ${Buffer.from(`${key}:${secret}`).toString('base64')}` };
 }
+const config = () => ugsConfig(['UGS_PROJECT_ID', 'UGS_ENVIRONMENT_ID', 'UGS_SERVICE_ACCOUNT_KEY_ID', 'UGS_SERVICE_ACCOUNT_SECRET']);
 async function get(url: string, auth: string): Promise<Json> {
   const response = await fetch(url, { headers: { Authorization: auth }, cache: 'no-store', signal: AbortSignal.timeout(15_000) });
   if (response.status === 429) throw new RateLimited('Limite do Unity atingido.');
   if (!response.ok) throw new Error(`Unity respondeu HTTP ${response.status}.`);
   return await response.json() as Json;
 }
-export async function listPlayers(): Promise<UnityPlayer[]> {
-  const { project, auth } = config();
+export async function listPlayers(c: Ugs = config()): Promise<UnityPlayer[]> {
   const out: UnityPlayer[] = [];
   let page: string | undefined;
   do {
-    const data = await get(`${API}/player-identity/v1/projects/${project}/users?limit=1000${page ? `&page=${encodeURIComponent(page)}` : ''}`, auth);
+    const data = await get(`${API}/player-identity/v1/projects/${c.project}/users?limit=1000${page ? `&page=${encodeURIComponent(page)}` : ''}`, c.auth);
     const results = (data.results as UnityPlayer[] | undefined) ?? [];
     out.push(...results);
     page = results.length && typeof data.next === 'string' && data.next ? data.next : undefined;
   } while (page);
   return out;
 }
-export async function readItems(playerId: string): Promise<Record<string, unknown>> {
-  const { project, environment, auth } = config();
+/** Itens do Cloud Save de um jogador. `access`: 'protected/' para itens Protected, '' para os que o próprio jogo grava. */
+export async function readCloudItems(c: Ugs, playerId: string, keys: string[], access = 'protected/'): Promise<Record<string, unknown>> {
   const items: Record<string, unknown> = {};
-  let url: string | undefined = `${API}/cloud-save/v1/data/projects/${project}/environments/${environment}/players/${encodeURIComponent(playerId)}/protected/items?${[...SAVE_KEYS, ROYALE_KEY].map((k) => `keys=${k}`).join('&')}`;
+  let url: string | undefined = `${API}/cloud-save/v1/data/projects/${c.project}/environments/${c.environment}/players/${encodeURIComponent(playerId)}/${access}items?${keys.map((k) => `keys=${k}`).join('&')}`;
   while (url) {
-    const data = await get(url, auth);
+    const data = await get(url, c.auth);
     for (const item of (data.results as Array<{ key: string; value: unknown }> | undefined) ?? []) items[item.key] = item.value;
     const next = (data.links as Json | undefined)?.next;
     url = typeof next === 'string' && next ? new URL(next, API).toString() : undefined;
   }
   return items;
 }
+export const readItems = (playerId: string) => readCloudItems(config(), playerId, [...SAVE_KEYS, ROYALE_KEY]);
 
-const hash = (id: string) => createHash('sha256').update(`morvelio:${id}`).digest('hex');
+type Run = { read: number; failed: number; pending: number };
+type Snap = { takenAt: string; total: number; read: number; pending: number };
+/** Um jogo coletado: credenciais, tabelas e sal do hash próprios, o resumo anônimo de uma conta e o agregado. */
+export type Collector<S, T extends Snap> = {
+  ugs: () => Ugs; migration: string; salt: string; accounts: string; snapshots: string; rule: number; waiting: string; nothingRead: string;
+  read: (c: Ugs, playerId: string) => Promise<S>;
+  aggregate: (rows: Array<{ createdAt: number; lastLoginAt: number; linked: boolean; summary: S | null }>, now: number, run: Run) => T;
+};
 /**
  * Passo diário: lista as contas, relê só os saves que podem ter mudado (conta nova, login novo ou ativa no dia da última
  * leitura), guarda um resumo anônimo por conta (hash do id, nunca o id) e grava o snapshot agregado que a página lê.
  */
-export async function syncUnity(nowMs = Date.now()) {
-  config();
-  if (!bancoConfigurado()) throw new MissingConfiguration('Configure DATABASE_URL e aplique a migration 010.');
+export async function collect<S extends object, T extends Snap>(t: Collector<S, T>, nowMs = Date.now()) {
+  const c = t.ugs();
+  if (!bancoConfigurado()) throw new MissingConfiguration(`Configure DATABASE_URL e aplique a migration ${t.migration}.`);
+  const hash = (id: string) => createHash('sha256').update(`${t.salt}:${id}`).digest('hex');
   const now = Math.floor(nowMs / 1000);
-  const players = await listPlayers();
-  const known = new Map((await consultar<{ hash: string; read_login_at: unknown; read_at: unknown; rule: unknown }>("SELECT hash, read_login_at, read_at, summary->>'rule' AS rule FROM morvelio_unity_accounts")).map((r) => [r.hash, { last: Number(r.read_login_at), read: r.read_at === null ? null : Number(r.read_at), rule: r.rule === null || r.rule === undefined ? null : Number(r.rule) }]));
+  const players = await listPlayers(c);
+  const known = new Map((await consultar<{ hash: string; read_login_at: unknown; read_at: unknown; rule: unknown }>(`SELECT hash, read_login_at, read_at, summary->>'rule' AS rule FROM ${t.accounts}`)).map((r) => [r.hash, { last: Number(r.read_login_at), read: r.read_at === null ? null : Number(r.read_at), rule: r.rule === null || r.rule === undefined ? null : Number(r.rule) }]));
   const listed = players.map((p) => ({ p, hash: hash(p.id), created: seconds(p.createdAt), last: seconds(p.lastLoginAt) || seconds(p.createdAt), linked: !!p.externalIds?.length }));
-  const due = listed.filter((a) => { const k = known.get(a.hash); return !k || k.read === null || k.rule !== SUMMARY_RULE || k.last !== a.last || a.last > k.read - DAY; })
+  const due = listed.filter((a) => { const k = known.get(a.hash); return !k || k.read === null || k.rule !== t.rule || k.last !== a.last || a.last > k.read - DAY; })
     .sort((a, b) => Number(known.get(a.hash)?.read != null) - Number(known.get(b.hash)?.read != null));
   const batch = due.slice(0, MAX_READS);
-  const summaries = new Map<string, AccountSummary>();
+  const summaries = new Map<string, S>();
   let failed = 0; let stopped = false; let next = 0;
   const started = Date.now();
   await Promise.all(Array.from({ length: WORKERS }, async () => {
     while (!stopped && next < batch.length && Date.now() - started < DEADLINE_MS) {
       const a = batch[next++]!;
-      try { summaries.set(a.hash, summarize(await readItems(a.p.id))); }
+      try { summaries.set(a.hash, await t.read(c, a.p.id)); }
       catch (error) { failed++; if (error instanceof RateLimited) stopped = true; } // uma conta com falha nunca derruba a coleta
     }
   }));
   // Nada lido de um lote inteiro é configuração (papel, ambiente ou rota), não dado: não grava retrato vazio.
-  if (batch.length && !summaries.size && !stopped) throw new MissingConfiguration('Nenhum save lido do Cloud Save. Confira o papel Cloud Save Viewer da service account e o id em UGS_ENVIRONMENT_ID.');
-  const payload = listed.map((a) => ({ hash: a.hash, created: a.created, last: a.last, linked: a.linked, summary: summaries.has(a.hash) ? { ...summaries.get(a.hash), rule: SUMMARY_RULE } : null, read: summaries.has(a.hash) ? now : null, readLogin: summaries.has(a.hash) ? a.last : null }));
-  await consultar(`INSERT INTO morvelio_unity_accounts (hash, created_at, last_login_at, linked, summary, read_at, read_login_at)
+  if (batch.length && !summaries.size && !stopped) throw new MissingConfiguration(t.nothingRead);
+  const payload = listed.map((a) => ({ hash: a.hash, created: a.created, last: a.last, linked: a.linked, summary: summaries.has(a.hash) ? { ...summaries.get(a.hash), rule: t.rule } : null, read: summaries.has(a.hash) ? now : null, readLogin: summaries.has(a.hash) ? a.last : null }));
+  await consultar(`INSERT INTO ${t.accounts} (hash, created_at, last_login_at, linked, summary, read_at, read_login_at)
     SELECT x->>'hash', (x->>'created')::bigint, (x->>'last')::bigint, (x->>'linked')::boolean, NULLIF(x->'summary', 'null'::jsonb), (x->>'read')::bigint, (x->>'readLogin')::bigint
     FROM jsonb_array_elements($1::jsonb) x
     ON CONFLICT (hash) DO UPDATE SET created_at = EXCLUDED.created_at, last_login_at = EXCLUDED.last_login_at, linked = EXCLUDED.linked,
-      summary = COALESCE(EXCLUDED.summary, morvelio_unity_accounts.summary), read_at = COALESCE(EXCLUDED.read_at, morvelio_unity_accounts.read_at),
-      read_login_at = COALESCE(EXCLUDED.read_login_at, morvelio_unity_accounts.read_login_at)`, [JSON.stringify(payload)]);
+      summary = COALESCE(EXCLUDED.summary, ${t.accounts}.summary), read_at = COALESCE(EXCLUDED.read_at, ${t.accounts}.read_at),
+      read_login_at = COALESCE(EXCLUDED.read_login_at, ${t.accounts}.read_login_at)`, [JSON.stringify(payload)]);
   // Conta excluída no Unity some daqui também.
-  await consultar('DELETE FROM morvelio_unity_accounts WHERE NOT (hash = ANY($1::text[]))', [listed.map((a) => a.hash)]);
-  const rows = (await consultar<{ created_at: unknown; last_login_at: unknown; linked: boolean; summary: AccountSummary | null }>('SELECT created_at, last_login_at, linked, summary FROM morvelio_unity_accounts'))
+  await consultar(`DELETE FROM ${t.accounts} WHERE NOT (hash = ANY($1::text[]))`, [listed.map((a) => a.hash)]);
+  const rows = (await consultar<{ created_at: unknown; last_login_at: unknown; linked: boolean; summary: S | null }>(`SELECT created_at, last_login_at, linked, summary FROM ${t.accounts}`))
     .map((r) => ({ createdAt: Number(r.created_at), lastLoginAt: Number(r.last_login_at), linked: r.linked, summary: r.summary }));
-  const snapshot = aggregate(rows, now, { read: summaries.size, failed, pending: due.length - summaries.size });
-  await consultar('INSERT INTO morvelio_unity_snapshots (taken_at, payload) VALUES ($1, $2::jsonb)', [snapshot.takenAt, JSON.stringify(snapshot)]);
+  const snapshot = t.aggregate(rows, now, { read: summaries.size, failed, pending: due.length - summaries.size });
+  await consultar(`INSERT INTO ${t.snapshots} (taken_at, payload) VALUES ($1, $2::jsonb)`, [snapshot.takenAt, JSON.stringify(snapshot)]);
   return { total: snapshot.total, read: snapshot.read, failed, pending: snapshot.pending, due: due.length };
 }
-
-export async function readUnity(): Promise<UnitySnapshot> {
-  if (!bancoConfigurado()) throw new MissingConfiguration('Configure DATABASE_URL e aplique a migration 010 para guardar a telemetria dos saves.');
-  const rows = await consultar<{ payload: UnitySnapshot }>('SELECT payload FROM morvelio_unity_snapshots ORDER BY taken_at DESC LIMIT 1');
+export async function readSnapshot<T>(t: { ugs: () => Ugs; migration: string; snapshots: string; waiting: string }): Promise<T> {
+  if (!bancoConfigurado()) throw new MissingConfiguration(`Configure DATABASE_URL e aplique a migration ${t.migration} para guardar a telemetria.`);
+  const rows = await consultar<{ payload: T }>(`SELECT payload FROM ${t.snapshots} ORDER BY taken_at DESC LIMIT 1`);
   if (rows[0]) return rows[0].payload;
-  config();
-  throw new MissingConfiguration('Aguardando a primeira coleta diária dos saves (07:30 Brasília).');
+  t.ugs();
+  throw new MissingConfiguration(t.waiting);
 }
+
+const MORVELIO: Collector<AccountSummary, UnitySnapshot> = {
+  ugs: config, migration: '010', salt: 'morvelio', accounts: 'morvelio_unity_accounts', snapshots: 'morvelio_unity_snapshots', rule: SUMMARY_RULE,
+  waiting: 'Aguardando a primeira coleta diária dos saves (07:30 Brasília).',
+  nothingRead: 'Nenhum save lido do Cloud Save. Confira o papel Cloud Save Viewer da service account e o id em UGS_ENVIRONMENT_ID.',
+  read: async (c, id) => summarize(await readCloudItems(c, id, [...SAVE_KEYS, ROYALE_KEY])), aggregate,
+};
+export const syncUnity = (nowMs = Date.now()) => collect(MORVELIO, nowMs);
+export const readUnity = () => readSnapshot<UnitySnapshot>(MORVELIO);

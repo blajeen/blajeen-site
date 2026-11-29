@@ -1,5 +1,6 @@
 import { dateInZone, shiftDate } from './dates';
 import { aggregate, type AccountRow } from './unity';
+import { aggregateErdavia, summarizeErdavia, type ErdRow, type ErdSnapshot } from './erdavia';
 import type { Dashboard, Review, Source } from './types';
 export function demoDashboard(): Dashboard {
   const now = new Date(); const today = dateInZone(now);
@@ -18,4 +19,21 @@ function demoUnity(now: Date) {
     return { createdAt: t - age, lastLoginAt: t - age + Math.min(stay, age), linked, summary: linked ? { cloudSave: true, adventurers: 1 + (i % 3 === 0 ? 1 : 0), claimed: campaign ? 1 + (i % 20) : 0, stoppedAt: campaign ? stops[i * 13 % stops.length]! : 'J01', cercoMatches: cerco, gold: 120 + (i * 53 % 4000), gems: i % 4 === 0 ? 0 : 15 + (i * 11 % 300) } : { cloudSave: false, adventurers: 0, claimed: 0, stoppedAt: null, cercoMatches: 0, gold: null, gems: null } };
   });
   return aggregate(rows, t, { read: 214, failed: 0, pending: 0 });
+}
+/** Erdavia Wars: registros inventados passados pelo mesmo resumo e agregador da coleta real. */
+export function demoErdavia(): Source<ErdSnapshot> {
+  const now = new Date(); const t = Math.floor(now.getTime() / 1000); const day = 86400;
+  const steps = ['match1', 'chest1', 'upgrade', 'match2', 'chest2', 'name', 'match3', 'chest3'];
+  const cards = ['cavaleiro', 'atirador_das_ameias', 'servos_de_ossos', 'guerreiros_de_ossos', 'mago_de_ossos', 'puglins', 'saraivada', 'circulo_de_brasa'];
+  const rows: ErdRow[] = Array.from({ length: 320 }, (_, i) => {
+    const first = t - (i * 7919 % 21) * day - (i % 24) * 3600; const done = Math.min(8, 3 + (i * 13 % 9)); const real = done === 8 && i % 7 !== 0;
+    const days = [0, ...(i % 2 ? [1] : []), ...(i % 3 === 0 ? [2, 3] : []), ...(i % 5 === 0 ? [7] : [])].filter((d) => d * day <= t - first);
+    const matches = real ? 2 + (i * 11 % 18) : 0;
+    const record = { v: 1, first, real: real ? first + 900 : 0, place: real ? 1 + (i * 3 % 4) : 1, days, matches, seconds: matches * (150 + (i % 60)), notif: i % 9 === 0 ? 1 + (i % 3) : 0,
+      onb: Object.fromEntries(steps.slice(0, done).map((s, k) => [s, [first + k * 60, first + k * 60 + 20 + (i + k * 17) % 70]])),
+      bot: real ? { '0': [3, 3], '1': [matches - 3 > 0 ? matches - 3 : 0, Math.floor((matches - 3 > 0 ? matches - 3 : 0) * 0.55)] } : {},
+      cards: real ? Object.fromEntries(cards.map((c, k) => [c, Math.max(0, matches * (8 - k) - (i % 5))])) : {} };
+    return { createdAt: first, lastLoginAt: first + days.at(-1)! * day, linked: i % 3 === 0, summary: summarizeErdavia(record) };
+  });
+  return { status: 'ok', data: aggregateErdavia(rows, t, { read: 41, failed: 0, pending: 0 }), message: '', checkedAt: now.toISOString() };
 }

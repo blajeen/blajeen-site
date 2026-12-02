@@ -17,7 +17,7 @@ import { documentosLegais } from './legal';
 import { atalhosDeJogo, atalhosDeProduto, rodape } from './navigation';
 import { produtos, vivelio } from './produtos';
 import { contato, sobre } from './pages';
-import { catelio, docalio, erdaviaWars, gramelio, mazelio, projetos, revalio, rotasDoProjeto } from './projects';
+import { catelio, docalio, gramelio, mazelio, projetos, revalio, rotasDoProjeto } from './projects';
 import { site } from './site';
 import { ROTAS_DE_LOJA } from '@/lib/routes';
 
@@ -30,7 +30,7 @@ import { ROTAS_DE_LOJA } from '@/lib/routes';
 
 describe('projetos', () => {
   it('apresenta apenas os produtos reais do estúdio', () => {
-    expect(projetos.map((projeto) => projeto.nome)).toEqual(['Revalio', 'Docalio', 'Gramelio', 'Catelio', 'Morvelio', 'Mazelio', 'Socialio', 'Erdavia Wars']);
+    expect(projetos.map((projeto) => projeto.nome)).toEqual(['Revalio', 'Docalio', 'Gramelio', 'Catelio', 'Morvelio', 'Mazelio', 'Socialio', 'Erdavia Wars', 'Erdavia Royale']);
   });
 
   it('usa os banners finais aprovados, sem versão numerada', () => {
@@ -47,6 +47,7 @@ describe('projetos', () => {
       morvelio: { src: '/projects/morvelio/morvelio-capa-velidor.webp', largura: 1600, altura: 900 },
       mazelio: { src: '/projects/mazelio/mazelio-banner-key-art.webp', largura: 1600, altura: 900 },
       socialio: { src: '/projects/socialio/socialio-banner-cafe.webp', largura: 1672, altura: 941 },
+      'erdavia-royale': { src: '/projects/erdavia-royale/erdavia-royale-banner.webp', largura: 1600, altura: 720 },
       'erdavia-wars': { src: '/projects/erdavia-wars/erdavia-wars-banner.webp', largura: 1600, altura: 900 },
     };
 
@@ -151,6 +152,7 @@ describe('projetos', () => {
       'Mazelio',
       'Socialio',
       'Erdavia Wars',
+      'Erdavia Royale',
     ]);
     for (const atalho of atalhosDeJogo) {
       const projeto = projetos.find((item) => item.nome === atalho.rotulo);
@@ -197,10 +199,10 @@ describe('projetos', () => {
 
     for (const projeto of projetos) {
       const { id, disponibilidade } = projeto;
-      if (id === 'erdavia-wars') {
+      if (id === 'erdavia-wars' || id === 'erdavia-royale') {
         expect(statusVisivel(projeto)).toBe('EM BREVE');
         expect(projeto.lancamento).toBeUndefined();
-        expect(disponibilidadeVisivel(erdaviaWars)).toEqual([]);
+        expect(disponibilidadeVisivel(projeto)).toEqual([]);
         continue;
       }
       expect(disponibilidade).toHaveLength(2);
@@ -455,6 +457,7 @@ describe('documentos legais', () => {
       Mazelio: 'brg.ftw@gmail.com',
       Socialio: 'brg.ftw@gmail.com',
       'Erdavia Wars': 'brg.ftw@gmail.com',
+      'Erdavia Royale': 'brg.ftw@gmail.com',
       Clearlio: 'brg.ftw@gmail.com',
       Notalio: 'brg.ftw@gmail.com',
       Vivelio: 'blajeenlabs@outlook.com',

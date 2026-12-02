@@ -1,6 +1,6 @@
 import type { BloqueadorId, Campo } from './blockers';
 
-export type ProjectId = 'revalio' | 'docalio' | 'gramelio' | 'catelio' | 'morvelio' | 'mazelio' | 'socialio' | 'erdavia-wars';
+export type ProjectId = 'revalio' | 'docalio' | 'gramelio' | 'catelio' | 'morvelio' | 'mazelio' | 'socialio' | 'erdavia-wars' | 'erdavia-royale';
 
 export type ProjectStatus = 'EM DESENVOLVIMENTO' | 'EM BREVE' | 'DISPONÍVEL';
 
@@ -125,7 +125,7 @@ export type LegalDocumentKind = 'privacidade' | 'termos' | 'suporte' | 'exclusao
 export type LegalDocument = {
   readonly rota: string;
   readonly kind: LegalDocumentKind;
-  readonly produto: 'Blajeen Labs' | 'Revalio' | 'Docalio' | 'Gramelio' | 'Catelio' | 'Morvelio' | 'Mazelio' | 'Socialio' | 'Clearlio' | 'Notalio' | 'Vivelio' | 'Ofertonauta' | 'Erdavia Wars';
+  readonly produto: 'Blajeen Labs' | 'Revalio' | 'Docalio' | 'Gramelio' | 'Catelio' | 'Morvelio' | 'Mazelio' | 'Socialio' | 'Clearlio' | 'Notalio' | 'Vivelio' | 'Ofertonauta' | 'Erdavia Wars' | 'Erdavia Royale';
   readonly titulo: string;
   readonly resumo: string;
   /**

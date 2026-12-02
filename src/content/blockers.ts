@@ -10,6 +10,10 @@
  */
 
 export const BLOQUEADORES = {
+  capturasErdaviaRoyale: {
+    titulo: 'Galeria de capturas do Erdavia Royale para o site',
+    docs: 'Seleção de capturas adicionais para a página pública do jogo',
+  },
   capturasErdaviaWars: {
     titulo: 'Capturas do Erdavia Wars para o site',
     docs: 'docs/DECISOES_ANTES_DE_PUBLICAR.md — Erdavia Wars',

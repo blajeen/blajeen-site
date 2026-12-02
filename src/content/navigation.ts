@@ -197,6 +197,7 @@ export const rodape = {
     { rotulo: 'Mazelio', href: ROTAS.projetoMazelio },
     { rotulo: 'Socialio', href: ROTAS.projetoSocialio },
     { rotulo: 'Erdavia Wars', href: ROTAS.projetoErdaviaWars },
+    { rotulo: 'Erdavia Royale', href: ROTAS.projetoErdaviaRoyale },
   ],
   produtos: [...atalhosDeAplicativo, ...atalhosDeProduto, ...atalhosDeDemonstracao].map(({ rotulo, href }) => ({ rotulo, href })),
   estudio: [
@@ -236,6 +237,7 @@ export const rodape = {
       { rotulo: 'Mazelio', href: ROTAS.mazelioExclusao },
       { rotulo: 'Socialio', href: ROTAS.socialioExclusao },
       { rotulo: 'Erdavia Wars', href: ROTAS.erdaviaWarsExclusao },
+      { rotulo: 'Erdavia Royale', href: ROTAS.erdaviaRoyaleExclusao },
     ],
   },
 } as const;

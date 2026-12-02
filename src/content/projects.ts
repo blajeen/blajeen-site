@@ -470,7 +470,45 @@ export const erdaviaWars: Project = {
   metaDescricao: 'Conheça Erdavia Wars, o jogo de estratégia em tempo real da Blajeen Labs com cartas, torres e a Estrada Real. Em breve.',
 };
 
-export const projetos: readonly Project[] = [revalio, docalio, gramelio, catelio, morvelio, mazelio, socialio, erdaviaWars];
+export const erdaviaRoyale: Project = {
+  id: 'erdavia-royale',
+  nome: 'Erdavia Royale',
+  indice: 'EXPERIMENTO 09',
+  estado: 'EM FORMAÇÃO',
+  categoria: 'BATALHA REAL DE FANTASIA',
+  status: 'EM BREVE',
+  frase: 'Oito heróis na névoa. Só um fica de pé.',
+  descricao: 'Uma batalha real de fantasia sombria ambientada em Erdávia. Enfrente sete rivais em partidas rápidas e sobreviva à névoa que fecha sobre a arena.',
+  cta: 'CONHECER ERDAVIA ROYALE',
+  notaCurta: 'Em breve. O jogo está em desenvolvimento.',
+  eyebrow: 'EXPERIMENTO 09 / BATALHA REAL DE FANTASIA',
+  subtitulo: 'Oito heróis na névoa. Só um fica de pé.',
+  introducao: 'Entre na Névoa de Erdávia. Quebre relíquias, recolha brasas e guarde o super para o momento em que a arena ficar pequena demais para todos.',
+  manifesto: ['Das florestas às vilas congeladas e às costas em ruína, cada arena muda o caminho até o último confronto.'],
+  recursos: [],
+  pilares: [
+    { titulo: 'Partidas de poucos minutos', texto: 'Dispute espaço e recursos enquanto a névoa fecha sobre a arena.' },
+    { titulo: 'Heróis de Erdávia', texto: 'Descubra aventureiros e chefes lendários, cada um com ataque básico e super próprios.' },
+    { titulo: 'Trilha de troféus', texto: 'Ganhe troféus, cumpra missões e avance no passe da temporada.' },
+  ],
+  aviso: 'Erdavia Royale está em desenvolvimento. A captura mostra uma versão de teste.',
+  banner: {
+    src: '/projects/erdavia-royale/erdavia-royale-banner.webp',
+    alt: 'Uma partida de Erdavia Royale com uma torre de cerco na arena.',
+    largura: 1600,
+    altura: 720,
+  },
+  icone: { src: '/projects/erdavia-royale/erdavia-royale-icon-512.png', alt: '', tamanho: 512 },
+  galeria: [],
+  galeriaBloqueador: 'capturasErdaviaRoyale',
+  plataformas: [],
+  disponibilidade: [],
+  ogDescricao: 'Oito heróis na névoa, partidas rápidas e arenas de fantasia sombria. Em breve.',
+  metaTitulo: 'Erdavia Royale — Em breve | Blajeen Labs',
+  metaDescricao: 'Conheça Erdavia Royale, o jogo de batalha real de fantasia sombria da Blajeen Labs. Em breve.',
+};
+
+export const projetos: readonly Project[] = [revalio, docalio, gramelio, catelio, morvelio, mazelio, socialio, erdaviaWars, erdaviaRoyale];
 
 export const projetoPorId: Record<ProjectId, Project> = {
   revalio,
@@ -481,6 +519,7 @@ export const projetoPorId: Record<ProjectId, Project> = {
   mazelio,
   socialio,
   'erdavia-wars': erdaviaWars,
+  'erdavia-royale': erdaviaRoyale,
 };
 
 /**
@@ -538,6 +577,13 @@ export const rotasDoProjeto = {
     privacidade: ROTAS.socialioPrivacidade,
     termos: ROTAS.socialioTermos,
     exclusao: ROTAS.socialioExclusao,
+  },
+  'erdavia-royale': {
+    pagina: ROTAS.projetoErdaviaRoyale,
+    suporte: ROTAS.erdaviaRoyaleSuporte,
+    privacidade: ROTAS.erdaviaRoyalePrivacidade,
+    termos: ROTAS.erdaviaRoyaleTermos,
+    exclusao: ROTAS.erdaviaRoyaleExclusao,
   },
   'erdavia-wars': {
     pagina: ROTAS.projetoErdaviaWars,

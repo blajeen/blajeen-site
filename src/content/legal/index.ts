@@ -1,4 +1,5 @@
 import type { LegalDocument } from '../types';
+import { privacidadeErdaviaRoyale, termosErdaviaRoyale, suporteErdaviaRoyale, exclusaoErdaviaRoyale } from './erdavia-royale';
 import { exclusaoErdaviaWars, privacidadeErdaviaWars, suporteErdaviaWars, termosErdaviaWars } from './erdavia-wars';
 import { privacidadeOfertonauta, suporteOfertonauta, termosOfertonauta, exclusaoOfertonauta } from './ofertonauta';
 export { privacidadeOfertonauta, suporteOfertonauta, termosOfertonauta, exclusaoOfertonauta };
@@ -87,6 +88,10 @@ export {
   termosErdaviaWars,
   suporteErdaviaWars,
   exclusaoErdaviaWars,
+  privacidadeErdaviaRoyale,
+  termosErdaviaRoyale,
+  suporteErdaviaRoyale,
+  exclusaoErdaviaRoyale,
 };
 
 /** Todos os documentos públicos, na ordem em que aparecem no site. */
@@ -127,6 +132,10 @@ export const documentosLegais: readonly LegalDocument[] = [
   termosErdaviaWars,
   suporteErdaviaWars,
   exclusaoErdaviaWars,
+  privacidadeErdaviaRoyale,
+  termosErdaviaRoyale,
+  suporteErdaviaRoyale,
+  exclusaoErdaviaRoyale,
   privacidadeClearlio,
   termosClearlio,
   suporteClearlio,

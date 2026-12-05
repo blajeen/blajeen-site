@@ -1,6 +1,7 @@
 import { dateInZone, shiftDate } from './dates';
 import { aggregate, type AccountRow } from './unity';
 import { aggregateErdavia, summarizeErdavia, type ErdRow, type ErdSnapshot } from './erdavia';
+import { aggregateRoyale, summarizeRoyale, type RoyaleRow, type RoyaleSnapshot } from './erdavia-royale';
 import type { Dashboard, Review, Source } from './types';
 export function demoDashboard(): Dashboard {
   const now = new Date(); const today = dateInZone(now);
@@ -36,4 +37,21 @@ export function demoErdavia(): Source<ErdSnapshot> {
     return { createdAt: first, lastLoginAt: first + days.at(-1)! * day, linked: i % 3 === 0, summary: summarizeErdavia(record) };
   });
   return { status: 'ok', data: aggregateErdavia(rows, t, { read: 41, failed: 0, pending: 0 }), message: '', checkedAt: now.toISOString() };
+}
+/** Erdavia Royale: registros inventados passados pelo mesmo resumo e agregador da coleta real. */
+export function demoRoyale(): Source<RoyaleSnapshot> {
+  const now = new Date(); const t = Math.floor(now.getTime() / 1000); const day = 86400;
+  const heroes = ['hero.knight.brann', 'cast.witch', 'cast.cleric', 'cast.aeralith', 'cast.black_knight', 'cast.marksman'];
+  const rows: RoyaleRow[] = Array.from({ length: 260 }, (_, i) => {
+    const first = t - (i * 7919 % 40) * day - (i % 24) * 3600; const done = Math.min(5, 1 + (i * 13 % 6)); const real = done >= 3 && i % 6 !== 0;
+    const days = [0, ...(i % 2 ? [1] : []), ...(i % 3 === 0 ? [2, 3] : []), ...(i % 5 === 0 ? [7] : []), ...(i % 11 === 0 ? [30] : []), ...(i % 4 === 0 ? [Math.floor((t - first) / day)] : [])].filter((d) => d * day <= t - first);
+    const matches = real ? 1 + (i * 11 % 25) : 0;
+    const places = Array.from({ length: 8 }, (_, k) => Math.floor(matches * [3, 4, 5, 5, 4, 3, 2, 1][k]! / 27 + ((i + k) % 3 === 0 ? 1 : 0)));
+    const record = { v: 1, ver: i % 4 === 0 ? '0.1.0' : '0.1.1', first, real: real ? first + 600 : 0, days, matches, seconds: matches * (110 + (i % 50)), places,
+      onb: Object.fromEntries(['setup', 'tutorial', 'royale', 'name', 'road'].slice(0, done).map((s, k) => [s, [first + k * 120, first + k * 120 + 30 + (i + k * 17) % 90]])),
+      heroes: real ? Object.fromEntries(heroes.map((h, k) => [h, Math.max(0, Math.floor(matches * (6 - k) / 15) - (i % 2))])) : {},
+      trophies: real ? matches * (8 + (i * 7 % 120)) : 0, notif: i % 9 === 0 ? 1 + (i % 3) : 0 };
+    return { createdAt: first, lastLoginAt: first + days.at(-1)! * day, linked: false, summary: summarizeRoyale(record) };
+  });
+  return { status: 'ok', data: aggregateRoyale(rows, t, { read: 36, failed: 0, pending: 0 }), message: '', checkedAt: now.toISOString() };
 }

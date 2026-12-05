@@ -12,7 +12,7 @@ export default async function MorvelioAnalyticsPage({ searchParams }: { searchPa
   const demo = (await searchParams).exemplo === '1';
   const data = demo ? demoDashboard() : await getDashboard();
   return <AdminShell titulo="Morvelio." descricao="Analytics / Morvelio · Jogadores, jornada, Cerco, estabilidade e lojas."
-    acoes={<><Link href="/admin/analytics/erdavia" className={botaoSecundario}>Erdavia Wars</Link><Link href={demo ? '/admin/analytics/morvelio' : '/admin/analytics/morvelio?exemplo=1'} className={botaoSecundario}>{demo ? 'Ver dados reais' : 'Ver dados de exemplo'}</Link></>}>
+    acoes={<><Link href="/admin/analytics/erdavia" className={botaoSecundario}>Erdavia Wars</Link><Link href="/admin/analytics/erdavia-royale" className={botaoSecundario}>Erdavia Royale</Link><Link href={demo ? '/admin/analytics/morvelio' : '/admin/analytics/morvelio?exemplo=1'} className={botaoSecundario}>{demo ? 'Ver dados reais' : 'Ver dados de exemplo'}</Link></>}>
     <MorvelioAnalytics data={data} />
   </AdminShell>;
 }

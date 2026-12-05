@@ -18,5 +18,11 @@ export default async function AnalyticsPage() {
       <p className="mt-3 mb-6 text-mineral">Funil do onboarding, retenção e partidas, com fonte própria no Unity, separada do Morvelio.</p>
       <div className="flex flex-wrap gap-3"><Link href="/admin/analytics/erdavia" className={botaoSecundario}>Abrir Erdavia Wars →</Link><Link href="/admin/analytics/erdavia?exemplo=1" className={botaoSecundario}>Ver dados de exemplo</Link></div>
     </section>
+    <section className={`${painelAdmin} max-w-3xl mt-6`}>
+      <p className="tecnica text-signal">Jogo mobile · Em desenvolvimento</p>
+      <h2 className="mt-4 text-3xl">Erdavia Royale</h2>
+      <p className="mt-3 mb-6 text-mineral">Instalações, retenção, onboarding, partidas, heróis e ligas, com fonte própria no Unity, separada do Wars e do Morvelio.</p>
+      <div className="flex flex-wrap gap-3"><Link href="/admin/analytics/erdavia-royale" className={botaoSecundario}>Abrir Erdavia Royale →</Link><Link href="/admin/analytics/erdavia-royale?exemplo=1" className={botaoSecundario}>Ver dados de exemplo</Link></div>
+    </section>
   </AdminShell>;
 }

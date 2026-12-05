@@ -188,6 +188,16 @@ O coletor é o mesmo do Morvelio (`collect` em `src/lib/analytics/unity.ts`); o 
 `erdavia_telemetria_v1` de cada conta (`src/lib/analytics/erdavia.ts`). Contrato do registro e passos do PO em
 `erdavia-wars-jogo/docs/erdavia-wars/16_TELEMETRIA.md`.
 
+## Erdavia Royale (fonte própria)
+
+Rota `/admin/analytics/erdavia-royale` (`?exemplo=1` com números fictícios), no mesmo molde do Wars, com abas **Funil**,
+**Retenção**, **Partidas** e **Heróis e ligas**. Variáveis `ERDAVIA_ROYALE_UGS_PROJECT_ID`, `ERDAVIA_ROYALE_UGS_ENVIRONMENT_ID`,
+`ERDAVIA_ROYALE_UGS_KEY_ID`, `ERDAVIA_ROYALE_UGS_SECRET`; tabelas `erdavia_royale_accounts` e `erdavia_royale_snapshots`
+(migration 012); cron `/api/cron/erdavia-royale` (`15 10 * * *` = 07:15 Brasília). Lê o item Default
+`erdavia_royale_telemetria_v1` de cada conta (`src/lib/analytics/erdavia-royale.ts`). Contrato em
+`erdavia-royale/docs/online/TELEMETRIA.md` §3. Ligas de 300 troféus: Ferro, Bronze, Prata, Ouro, Rubi, Orbe, Lenda e
+Mestre (2100+). Ativos no dia e na semana contam pelo dia de cada conta (0–60 desde a primeira abertura), não pelo calendário.
+
 ## Validar
 
 `npm run typecheck`, `npm run test`, `npm run build`.

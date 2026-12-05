@@ -13,7 +13,7 @@ export default async function ErdaviaAnalyticsPage({ searchParams }: { searchPar
   const demo = (await searchParams).exemplo === '1';
   const data = demo ? demoErdavia() : await source(readErdavia);
   return <AdminShell titulo="Erdavia Wars." descricao="Analytics / Erdavia Wars · Funil, retenção e partidas. Fonte própria, separada do Morvelio."
-    acoes={<><Link href="/admin/analytics/morvelio" className={botaoSecundario}>Morvelio</Link><Link href={demo ? '/admin/analytics/erdavia' : '/admin/analytics/erdavia?exemplo=1'} className={botaoSecundario}>{demo ? 'Ver dados reais' : 'Ver dados de exemplo'}</Link></>}>
+    acoes={<><Link href="/admin/analytics/morvelio" className={botaoSecundario}>Morvelio</Link><Link href="/admin/analytics/erdavia-royale" className={botaoSecundario}>Erdavia Royale</Link><Link href={demo ? '/admin/analytics/erdavia' : '/admin/analytics/erdavia?exemplo=1'} className={botaoSecundario}>{demo ? 'Ver dados reais' : 'Ver dados de exemplo'}</Link></>}>
     <ErdaviaAnalytics data={data} demo={demo} />
   </AdminShell>;
 }

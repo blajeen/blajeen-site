@@ -30,43 +30,69 @@ export const privacidadeErdaviaRoyale: LegalDocument = {
   ...base,
   rota: ROTAS.erdaviaRoyalePrivacidade,
   kind: 'privacidade',
+  atualizacao: {
+    definido: true,
+    valor: '6 de dezembro de 2026',
+    fonte: 'Política de privacidade da versão 1.0 do Erdavia Royale (texto do jogo, 6 de dezembro de 2026).',
+  },
   titulo: 'Política de Privacidade do Erdavia Royale',
   resumo: 'Como a Blajeen Labs trata dados de jogo, conta e compras e como pedir a exclusão dos seus dados.',
   secoes: [
     {
-      id: 'versao',
-      titulo: 'Versão em desenvolvimento',
-      blocos: [{ tipo: 'paragrafo', texto: 'O Erdavia Royale está em desenvolvimento. Esta política descreve os dados da versão de teste e os tratamentos previstos para os serviços online quando estiverem disponíveis.' }],
-    },
-    {
-      id: 'conta-e-progresso',
-      titulo: 'Conta e progresso',
+      id: 'no-aparelho',
+      titulo: 'O que fica no aparelho',
       blocos: [
-        { tipo: 'paragrafo', texto: 'A versão de teste guarda no aparelho seu apelido, o identificador do jogador, o progresso da conta e o histórico recente de partidas. O progresso inclui troféus, heróis, moedas e passe.' },
-        { tipo: 'paragrafo', texto: 'A versão com serviços online prevê uma conta automática de convidado e a opção de vincular uma conta Google ou Apple. O identificador, o apelido e o progresso podem ser associados à conta para prestar o serviço e sincronizar seus dados. Quando o ranking online estiver disponível, outros jogadores poderão ver seu apelido, seus troféus e o herói usado.' },
+        { tipo: 'paragrafo', texto: 'Seu apelido, o ID do jogador, a idade informada, o progresso da conta (troféus, heróis, moedas, passe), o histórico de partidas e de compras e as suas configurações. A liga e o ranking são calculados no aparelho.' },
       ],
     },
     {
-      id: 'uso-e-diagnostico',
-      titulo: 'Dados de uso e diagnóstico',
+      id: 'sempre',
+      titulo: 'O que sai do aparelho sempre',
       blocos: [
-        { tipo: 'paragrafo', texto: 'O planejamento da versão online inclui identificadores do app ou dispositivo, interações com o jogo e diagnósticos de falhas. Esses dados servem para operar o jogo, analisar desempenho e interações, corrigir problemas e prevenir fraude.' },
-        { tipo: 'paragrafo', texto: 'Quando as integrações de análise estiverem ativas, identificadores e eventos de uso podem ser enviados ao Unity Gaming Services e ao SDK da Meta para medir eventos do app. O planejamento prevê criptografia em trânsito. O jogo é voltado a pessoas de 13 anos ou mais e não exibe anúncios.' },
+        { tipo: 'paragrafo', texto: 'Para saber se o jogo está em manutenção ou precisa de atualização, e para acertar o relógio das temporadas, o jogo abre uma sessão anônima no Unity Gaming Services. Ela usa um identificador de jogador gerado ao acaso, sem nome, e-mail ou dado do aparelho, e não é usada para medir como você joga nem para anúncios.' },
+      ],
+    },
+    {
+      id: 'conta',
+      titulo: 'Se você entrar com Apple ou Google',
+      blocos: [
+        { tipo: 'paragrafo', texto: 'Entrar é opcional (Configurações › Conta); o jogo inteiro pode ser jogado como convidado. Quem entra liga o ID do jogador ao identificador que a Apple ou o Google nos dá, e uma cópia do progresso da conta (troféus, heróis, moedas, passe e compras entregues) fica guardada no Unity Gaming Services, para você continuar em outro aparelho ou depois de reinstalar o jogo. Não guardamos sua senha.' },
+        { tipo: 'paragrafo', texto: 'Sair da conta deixa a cópia na nuvem. Apagar a conta apaga a cópia e, para quem entrou com Apple, revoga o acesso do jogo à sua conta Apple.' },
+      ],
+    },
+    {
+      id: 'com-permissao',
+      titulo: 'O que sai do aparelho, só com a sua permissão',
+      blocos: [
+        { tipo: 'paragrafo', texto: 'Se você aceitar os dados de uso, o Unity Gaming Services recebe identificadores do app e do aparelho, um identificador de jogador, como você joga (partidas, telas, compras feitas) e relatórios de falhas, para corrigir erros e melhorar o jogo. A Meta recebe a instalação, as aberturas do jogo, o nível alcançado, as compras e o ID de publicidade do aparelho, para medir as campanhas de anúncio do jogo.' },
+        { tipo: 'paragrafo', texto: 'Sem a permissão, nada disso é enviado. Você muda a escolha quando quiser em Configurações › Dados de uso.' },
       ],
     },
     {
       id: 'compras',
-      titulo: 'Compras opcionais',
+      titulo: 'Compras',
       blocos: [
-        { tipo: 'paragrafo', texto: 'Quando as compras estiverem disponíveis, o Google Play ou a App Store processará o pagamento. O jogo utiliza a confirmação e o histórico das transações para entregar os itens, verificar compras e atender solicitações de suporte. A Blajeen Labs não recebe os dados do cartão.' },
+        { tipo: 'paragrafo', texto: 'O pagamento é feito pela App Store ou pelo Google Play. Recebemos só a confirmação do pedido, para entregar o item; não vemos dados do seu cartão.' },
       ],
     },
     {
-      id: 'retencao-e-direitos',
-      titulo: 'Retenção, exclusão e direitos',
+      id: 'menores',
+      titulo: 'Menores de 13 anos',
       blocos: [
-        { tipo: 'paragrafo', texto: 'Guardamos os dados necessários para prestar o serviço e acompanhar solicitações de suporte. Ao solicitar a exclusão da conta, você pode pedir a eliminação dos dados associados. Registros podem ter de ser mantidos pelo tempo necessário para cumprir obrigações legais, tratar contestações de compras ou prevenir fraude.' },
-        { tipo: 'paragrafo', texto: 'Use o contato abaixo para solicitar acesso, correção ou exclusão dos seus dados. A página de exclusão explica como enviar o pedido.' },
+        { tipo: 'paragrafo', texto: 'Para quem informa menos de 13 anos, os dados de uso ficam desligados e nada é enviado à Meta; à Unity vai só a sessão anônima da manutenção.' },
+      ],
+    },
+    {
+      id: 'nao-fazemos',
+      titulo: 'O que não fazemos',
+      blocos: [{ tipo: 'paragrafo', texto: 'Não vendemos seus dados. O jogo não mostra anúncios. Tudo o que sai do aparelho viaja criptografado.' }],
+    },
+    {
+      id: 'retencao-e-direitos',
+      titulo: 'Por quanto tempo e seus direitos (LGPD)',
+      blocos: [
+        { tipo: 'paragrafo', texto: 'O que fica no aparelho, até você apagar a conta ou o jogo. A cópia na nuvem, até você apagar a conta. O que foi enviado à Unity e à Meta, pelo tempo que elas guardam esses dados, conforme as políticas delas.' },
+        { tipo: 'paragrafo', texto: 'Você pode pedir acesso, correção ou exclusão dos seus dados pelo contato abaixo. Para apagar tudo pelo jogo, use Configurações › Apagar conta: o progresso some do aparelho e da nuvem e pedimos à Unity que apague os dados de uso já enviados. Para os dados da Meta, use também as ferramentas de privacidade da própria Meta.' },
         contato('Falar com a Blajeen Labs sobre privacidade', 'Privacidade'),
       ],
     },

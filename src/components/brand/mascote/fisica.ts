@@ -34,6 +34,10 @@ export type Mascote = {
   turboAte: number;
   /** Inclinação de exibição, em graus. */
   inclinacao: number;
+  /** Velocidade de passeio atual (≥ 0): ele acelera ao sair e freia ao chegar. */
+  vel: number;
+  /** Bateu forte numa borda durante o voo: cai tonto, por mais leve que seja o pouso. */
+  atordoado: boolean;
 };
 
 export type Mundo = {
@@ -42,19 +46,21 @@ export type Mundo = {
   /** Tamanho da caixa do mascote. */
   l: number;
   a: number;
-  /** Faixas nas bordas reservadas ao frasco fixo do laboratório: o passeio não entra nelas. */
-  reservaEsquerda: number;
-  reservaDireita: number;
+  /** Onde fica o "teto": a base do header fixo, para a gosma grudar onde dá para ver. */
+  topo?: number;
 };
 
 export type Evento =
   | { tipo: 'pousou'; impacto: number }
-  | { tipo: 'quebrou'; x: number; y: number }
+  /** O frasco quebrou em (x, y); `superficie` diz onde a gosma gruda. */
+  | { tipo: 'quebrou'; x: number; y: number; superficie: Superficie }
   | { tipo: 'tonteou' }
   | { tipo: 'recuperou'; precisaDeFrasco: boolean }
-  | { tipo: 'bateu-parede'; lado: 'esquerda' | 'direita' }
+  | { tipo: 'bateu-parede'; lado: 'esquerda' | 'direita' | 'teto'; impacto: number }
   | { tipo: 'acordou' }
   | { tipo: 'turbinou' };
+
+export type Superficie = 'chao' | 'esquerda' | 'direita' | 'teto';
 
 export const GRAVIDADE = 2600; // px/s²
 export const VELOCIDADE_PASSEIO = 52; // px/s
@@ -62,6 +68,10 @@ export const VELOCIDADE_TURBO = 230; // px/s
 /** Velocidade de impacto a partir da qual a queda deixa ele tonto e quebra o frasco. */
 export const IMPACTO_TONTO = 900; // px/s — algo como soltar de ~16 cm acima do chão
 export const IMPACTO_QUIQUE = 260;
+/** Batida de lado (ou no teto) a partir da qual o frasco se espatifa na borda da tela. */
+export const IMPACTO_PAREDE = 650;
+/** Onde o frasco fica na arte (centro), em fração da caixa, olhando para a direita. */
+export const FRASCO_NA_ARTE = { x: 0.9, y: 0.7 };
 export const DURACAO_TONTO = 3400;
 export const DURACAO_BEBENDO = 1500;
 export const DURACAO_TURBO = 6500;
@@ -80,8 +90,8 @@ export function noChao(m: Mascote, mundo: Mundo): boolean {
 
 /** Limites do passeio (onde ele escolhe ir sozinho). */
 export function faixaDePasseio(mundo: Mundo): [number, number] {
-  const minimo = Math.max(MARGEM, mundo.reservaEsquerda);
-  const maximo = Math.max(minimo, mundo.largura - mundo.l - MARGEM - mundo.reservaDireita);
+  const minimo = MARGEM;
+  const maximo = Math.max(minimo, mundo.largura - mundo.l - MARGEM);
   return [minimo, maximo];
 }
 
@@ -99,6 +109,8 @@ export function criar(mundo: Mundo, agora: number): Mascote {
     temFrasco: true,
     turboAte: 0,
     inclinacao: 0,
+    vel: 0,
+    atordoado: false,
   };
 }
 
@@ -147,18 +159,38 @@ export function passo(
       m.y += m.vy * dt;
       m.inclinacao = limitar(m.vx * 0.025, -35, 35);
 
+      /** Batida numa borda: forte o bastante, espatifa o frasco ali e deixa ele zonzo. */
+      const bater = (lado: 'esquerda' | 'direita' | 'teto', impacto: number) => {
+        eventos.push({ tipo: 'bateu-parede', lado, impacto });
+        if (impacto < IMPACTO_PAREDE) return;
+        m.atordoado = true;
+        if (!m.temFrasco) return;
+        m.temFrasco = false;
+        const fy = m.y + mundo.a * FRASCO_NA_ARTE.y;
+        const fx = m.x + mundo.l * (m.direcao === 1 ? FRASCO_NA_ARTE.x : 1 - FRASCO_NA_ARTE.x);
+        if (lado === 'esquerda') eventos.push({ tipo: 'quebrou', x: 0, y: fy, superficie: 'esquerda' });
+        else if (lado === 'direita') {
+          eventos.push({ tipo: 'quebrou', x: mundo.largura, y: fy, superficie: 'direita' });
+        } else eventos.push({ tipo: 'quebrou', x: fx, y: mundo.topo ?? 0, superficie: 'teto' });
+      };
+
       if (m.x < MARGEM) {
         m.x = MARGEM;
-        m.vx = Math.abs(m.vx) * 0.55;
-        eventos.push({ tipo: 'bateu-parede', lado: 'esquerda' });
+        const impacto = Math.abs(m.vx);
+        m.vx = impacto * 0.55;
+        bater('esquerda', impacto);
       } else if (m.x > direita) {
         m.x = direita;
-        m.vx = -Math.abs(m.vx) * 0.55;
-        eventos.push({ tipo: 'bateu-parede', lado: 'direita' });
+        const impacto = Math.abs(m.vx);
+        m.vx = -impacto * 0.55;
+        bater('direita', impacto);
       }
-      if (m.y < 0) {
-        m.y = 0;
-        m.vy = Math.abs(m.vy) * 0.3;
+      const teto = mundo.topo ?? 0;
+      if (m.y < teto) {
+        m.y = teto;
+        const impacto = Math.abs(m.vy);
+        m.vy = impacto * 0.3;
+        bater('teto', impacto);
       }
 
       if (m.y >= piso) {
@@ -166,7 +198,8 @@ export function passo(
         m.y = piso;
         eventos.push({ tipo: 'pousou', impacto });
 
-        if (impacto >= IMPACTO_TONTO) {
+        if (impacto >= IMPACTO_TONTO || m.atordoado) {
+          m.atordoado = false;
           m.vy = 0;
           m.vx = 0;
           m.inclinacao = 0;
@@ -175,9 +208,8 @@ export function passo(
           eventos.push({ tipo: 'tonteou' });
           if (m.temFrasco) {
             m.temFrasco = false;
-            // O frasco fica a três quartos da arte, do lado para onde ele olha.
-            const lado = m.direcao === 1 ? 0.75 : 0.25;
-            eventos.push({ tipo: 'quebrou', x: m.x + mundo.l * lado, y: piso + mundo.a });
+            const lado = m.direcao === 1 ? FRASCO_NA_ARTE.x : 1 - FRASCO_NA_ARTE.x;
+            eventos.push({ tipo: 'quebrou', x: m.x + mundo.l * lado, y: piso + mundo.a, superficie: 'chao' });
           }
         } else if (impacto >= IMPACTO_QUIQUE) {
           m.vy = -impacto * 0.32;
@@ -196,18 +228,32 @@ export function passo(
     case 'andando': {
       const [minimo, maximo] = faixaDePasseio(mundo);
       if (m.alvoX === null) m.alvoX = minimo + sorteio() * (maximo - minimo);
-      const velocidade = m.turboAte ? VELOCIDADE_TURBO : VELOCIDADE_PASSEIO;
+      const maxima = m.turboAte ? VELOCIDADE_TURBO : VELOCIDADE_PASSEIO;
       const falta = m.alvoX - m.x;
-      m.direcao = falta >= 0 ? 1 : -1;
-      const avanco = velocidade * dt;
-      if (Math.abs(falta) <= avanco) {
-        m.x = m.alvoX;
-        m.alvoX = null;
-        m.estado = 'parado';
-        m.ate = agora + (m.turboAte ? 200 : 1400 + sorteio() * 2800);
+      const distancia = Math.abs(falta);
+      const sentido = falta >= 0 ? 1 : -1;
+      if (sentido !== m.direcao && m.vel > 4) {
+        // Mudou de ideia andando: freia antes de dar meia-volta, em vez de virar no ar.
+        m.vel = Math.max(0, m.vel - maxima * 3 * dt);
+        m.x += m.direcao * m.vel * dt;
       } else {
-        m.x += Math.sign(falta) * avanco;
+        m.direcao = sentido;
+        // Acelera ao sair e freia ao chegar: a velocidade desejada cai perto do alvo.
+        const freio = maxima * 2.4;
+        const desejada = Math.min(maxima, Math.sqrt(2 * freio * distancia));
+        m.vel += limitar(desejada - m.vel, -freio * dt, maxima * 1.8 * dt);
+        const avanco = m.vel * dt;
+        if (distancia <= Math.max(0.5, avanco)) {
+          m.x = m.alvoX;
+          m.alvoX = null;
+          m.vel = 0;
+          m.estado = 'parado';
+          m.ate = agora + (m.turboAte ? 200 : 1400 + sorteio() * 2800);
+        } else {
+          m.x += sentido * avanco;
+        }
       }
+      m.vx = m.direcao * m.vel;
       m.y = piso;
       break;
     }
@@ -215,6 +261,8 @@ export function passo(
     case 'parado':
       m.y = piso;
       m.inclinacao = 0;
+      m.vel = 0;
+      m.vx = 0;
       if (m.ate && agora >= m.ate) {
         // Às vezes só vira o rosto, olhando em volta, antes de sair andando.
         if (!m.turboAte && sorteio() < 0.25) {
@@ -275,6 +323,7 @@ export function passo(
 
 export function pegar(m: Mascote): void {
   m.estado = 'segurado';
+  m.vel = 0;
   m.vx = 0;
   m.vy = 0;
   m.ate = 0;
@@ -284,6 +333,7 @@ export function pegar(m: Mascote): void {
 /** Solta com a velocidade do arrasto: arremesso se for rápido, queda se for de cima. */
 export function soltar(m: Mascote, vx: number, vy: number): void {
   m.estado = 'voando';
+  m.atordoado = false;
   m.vx = limitar(vx, -VELOCIDADE_MAXIMA, VELOCIDADE_MAXIMA);
   m.vy = limitar(vy, -VELOCIDADE_MAXIMA, VELOCIDADE_MAXIMA);
   m.ate = 0;

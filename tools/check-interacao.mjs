@@ -238,22 +238,16 @@ const navegador = await chromium.launch();
   const estado = await pagina.evaluate(() => {
     const marcaTipografica = document.querySelector('[aria-label="Blajeen Labs"]');
     const palpebra = marcaTipografica?.querySelector('svg rect:last-of-type');
-    const frasco = document.querySelector('[data-adereco="frasco"]');
     return {
       motion: document.documentElement.dataset.motion,
       logoPiscando: document.querySelector('[data-marca="logo"]')?.getAttribute('data-piscando'),
       palpebra: palpebra ? getComputedStyle(palpebra).transform : null,
-      animacaoFrasco: frasco ? getComputedStyle(frasco).animationName : null,
       boot: Boolean(document.querySelector('[data-saindo]')),
     };
   });
 
   conferir(estado.motion === 'off', `data-motion deveria ser "off" com movimento reduzido (${estado.motion})`);
   conferir(estado.logoPiscando === 'false', 'as lentes da logo piscaram com movimento reduzido');
-  conferir(
-    estado.animacaoFrasco === 'none',
-    `o frasco continua flutuando com movimento reduzido (${estado.animacaoFrasco})`,
-  );
   conferir(!estado.boot, 'a abertura apareceu mesmo com movimento reduzido');
 
   // A pálpebra da marca tipográfica do header permanece recolhida.
@@ -263,7 +257,7 @@ const navegador = await chromium.launch();
   );
 
   await contexto.close();
-  console.log('movimento reduzido: logo, olhos e frasco estáticos, sem abertura');
+  console.log('movimento reduzido: logo e olhos estáticos, sem abertura');
 }
 
 // --------------------------------------------------------- botão MOTION OFF
@@ -289,19 +283,6 @@ const navegador = await chromium.launch();
   conferir(
     (await botao.getAttribute('aria-pressed')) === 'true',
     'o botão MOVIMENTO não reflete o estado em aria-pressed',
-  );
-
-  // O frasco é a decoração animada da home: com o movimento desligado ele precisa parar.
-  const frasco = await pagina.evaluate(() => {
-    const no = document.querySelector('[data-adereco="frasco"]');
-    if (!no) return null;
-    const estilo = getComputedStyle(no);
-    return { flutua: no.getAttribute('data-flutua'), animacao: estilo.animationName };
-  });
-  conferir(frasco !== null, 'a home deveria trazer o frasco');
-  conferir(
-    frasco?.flutua === 'false' && frasco?.animacao === 'none',
-    `o frasco continuou animando com MOVIMENTO: DESLIGADO (${JSON.stringify(frasco)})`,
   );
 
   // A escolha sobrevive à navegação.
@@ -335,24 +316,26 @@ const navegador = await chromium.launch();
   }));
   conferir(interativo.tag === 'BUTTON', 'o mascote vivo precisa ser um botão alcançável pelo teclado');
   conferir(/Dinorob/.test(interativo.nome), `o mascote precisa de nome acessível (${interativo.nome})`);
-  conferir(interativo.poses.length === 3, `o mascote precisa das duas poses e do frasco (${interativo.poses.length})`);
+  // Cinco peças do corpo, o frasco e as duas garras que o seguram.
+  conferir(interativo.poses.length === 8, `o mascote precisa das peças, do frasco e das garras (${interativo.poses.length})`);
   conferir(interativo.poses.every((alt) => alt === ''), 'as imagens do mascote são decorativas');
   conferir(interativo.eventos === 'auto', 'o corpo do mascote precisa aceitar clique e arrasto');
   conferir(interativo.camada === 'none', 'a camada do mascote não pode capturar o resto da página');
 
-  // Espera as duas poses carregarem: a piscada só começa depois disso.
+  // Espera a arte carregar.
   await pagina.waitForFunction(
     () => [...document.querySelectorAll('[data-mascote="corpo"] img')].every((img) => img.complete),
     null,
     { timeout: 15000 },
   );
 
-  // Observa por tempo suficiente para pegar ao menos uma piscada.
+  // Observa por tempo suficiente para pegar ao menos uma piscada da pálpebra de metal.
   const piscou = await pagina.evaluate(async () => {
-    const fechado = document.querySelectorAll('[data-mascote="corpo"] img')[1];
+    const palpebra = document.querySelector('[data-mascote="corpo"] svg g[clip-path] > g');
     const inicio = Date.now();
     while (Date.now() - inicio < 14000) {
-      if (fechado.getAttribute('data-visivel') === 'true') return true;
+      const desce = Number(/translate\(0 ([\d.]+)\)/.exec(palpebra?.getAttribute('transform') ?? '')?.[1] ?? 0);
+      if (desce > 60) return true;
       await new Promise((resolver) => setTimeout(resolver, 80));
     }
     return false;
@@ -387,12 +370,12 @@ const navegador = await chromium.launch();
     'solto do alto, o mascote deveria ficar tonto',
   );
   conferir(
-    (await mascote.locator('img').count()) === 2,
+    (await mascote.locator('img').count()) === 7,
     'na queda alta o frasco deveria quebrar',
   );
   await pagina.waitForTimeout(4000);
   conferir(
-    (await mascote.locator('img').count()) === 3,
+    (await mascote.locator('img').count()) === 8,
     'depois da tontura um frasco novo deveria chegar',
   );
 
@@ -411,11 +394,8 @@ const navegador = await chromium.launch();
   await pagina.waitForTimeout(9000);
 
   const estado = await pagina.evaluate(() => {
-    const poses = document.querySelectorAll('[data-mascote="corpo"] img');
-    return {
-      aberto: poses[0]?.getAttribute('data-visivel'),
-      fechado: poses[1]?.getAttribute('data-visivel'),
-    };
+    const palpebra = document.querySelector('[data-mascote="corpo"] svg g[clip-path] > g');
+    return { palpebra: palpebra?.getAttribute('transform') ?? null };
   });
   const depois = await pagina.locator('[data-mascote="corpo"]').boundingBox();
   conferir(
@@ -423,7 +403,7 @@ const navegador = await chromium.launch();
     'com movimento reduzido o mascote não deveria passear',
   );
   conferir(
-    estado.aberto === 'true' && estado.fechado === 'false',
+    estado.palpebra === null || estado.palpebra === 'translate(0 0.0)',
     `com movimento reduzido o mascote deveria ficar de olhos abertos (${JSON.stringify(estado)})`,
   );
 
@@ -495,7 +475,7 @@ const navegador = await chromium.launch();
 
   /*
    * Os adereços são fixos e acompanham a rolagem. O mascote vivo passeia pelo pé da tela numa
-   * camada que não captura ponteiro (só o corpo dele aceita clique), abaixo do frasco fixo.
+   * camada que não captura ponteiro (só o corpo dele aceita clique), abaixo do header e da gaveta.
    */
   const adereços = await pagina.evaluate(() => {
     const ler = (seletor) => {
@@ -513,7 +493,7 @@ const navegador = await chromium.launch();
         largura: Math.round(caixa.width),
       };
     };
-    return { mascote: ler('[data-mascote="corpo"]'), frasco: ler('[data-adereco="frasco"]') };
+    return { mascote: ler('[data-mascote="corpo"]') };
   });
 
   conferir(adereços.mascote !== null, 'o mascote não está na página');
@@ -521,32 +501,15 @@ const navegador = await chromium.launch();
   conferir(adereços.mascote?.eventos === 'none', 'a camada do mascote não pode capturar ponteiro');
   conferir(
     adereços.mascote?.z === '44',
-    `o mascote deveria ficar logo abaixo do frasco fixo (z ${adereços.mascote?.z})`,
+    `o mascote deveria ficar logo abaixo do header e da gaveta (z ${adereços.mascote?.z})`,
   );
 
-  conferir(adereços.frasco !== null, 'o frasco não está na página');
-  conferir(adereços.frasco?.posicao === 'fixed', 'o frasco deveria ser fixo');
-  conferir(adereços.frasco?.eventos === 'auto', 'o frasco precisa aceitar clique e toque');
-  conferir(
-    adereços.frasco?.z === '45',
-    `o frasco deveria ficar acessível acima do conteúdo (z ${adereços.frasco?.z})`,
-  );
-
-  // Mascote passeando no pé da tela; frasco no pé à esquerda.
+  // Mascote passeando no pé da tela.
   const tela = await pagina.evaluate(() => ({ w: window.innerWidth, h: window.innerHeight }));
   conferir(
     (adereços.mascote?.topo ?? 0) > tela.h / 2,
     'o mascote deveria passear na metade de baixo da tela',
   );
-  conferir(
-    (adereços.frasco?.esquerda ?? tela.w) < tela.w / 2,
-    'o frasco deveria ficar na metade esquerda da tela',
-  );
-  conferir(
-    (adereços.frasco?.topo ?? 0) > tela.h / 2,
-    'o frasco deveria ficar na metade de baixo da tela',
-  );
-
   // Continua no pé da tela depois de rolar (o susto da rolagem é só um pulinho).
   await pagina.evaluate(() => window.scrollTo(0, 2200));
   await pagina.waitForTimeout(1500);
@@ -561,63 +524,6 @@ const navegador = await chromium.launch();
 
   await contexto.close();
   console.log('home em rolagem: quatro seções, âncora do hero e adereços fixos nos cantos certos');
-}
-
-// ---------------------------------------------------- explosão de gosma
-
-{
-  const contexto = await navegador.newContext({ viewport: { width: 1440, height: 900 } });
-  const pagina = await contexto.newPage();
-  await pagina.goto(BASE, { waitUntil: 'networkidle' });
-
-  const frasco = pagina.getByRole('button', { name: /Explodir o frasco de gosma/i });
-  conferir(await frasco.isVisible(), 'o frasco interativo não está visível');
-  await frasco.click();
-
-  const gosma = pagina.locator('[data-gosma-overlay="true"]');
-  await gosma.waitFor({ state: 'visible' });
-  conferir((await frasco.getAttribute('aria-pressed')) === 'true', 'o frasco não informou a explosão');
-
-  await pagina.waitForTimeout(900);
-  const estado = await gosma.evaluate((no) => {
-    const estilo = getComputedStyle(no);
-    const superficie = no.querySelector('[data-gosma-superficie="true"]');
-    const caixa = no.getBoundingClientRect();
-    return {
-      largura: Math.round(caixa.width),
-      altura: Math.round(caixa.height),
-      opacidade: superficie ? Number.parseFloat(getComputedStyle(superficie).opacity) : 0,
-      ponteiro: estilo.pointerEvents,
-    };
-  });
-  conferir(estado.largura === 1440 && estado.altura === 900, 'a gosma não cobriu a viewport inteira');
-  conferir(
-    estado.opacidade >= 0.7 && estado.opacidade <= 0.85,
-    `a transparência da gosma saiu da faixa planejada (${estado.opacidade})`,
-  );
-  conferir(estado.ponteiro === 'none', 'a gosma não pode prender a interação da página');
-
-  await pagina.waitForTimeout(3000);
-  const retorno = await gosma.evaluate((no) => {
-    const estilo = getComputedStyle(no);
-    return {
-      mascara: estilo.maskImage,
-      massaNoVial: Number.parseFloat(estilo.getPropertyValue('--massa-1')),
-      massaDistante: Number.parseFloat(estilo.getPropertyValue('--massa-6')),
-    };
-  });
-  conferir(
-    retorno.mascara.includes('radial-gradient') &&
-      retorno.massaNoVial > retorno.massaDistante &&
-      retorno.massaDistante > 0,
-    `as massas de gosma não estão convergindo em direção ao frasco (${JSON.stringify(retorno)})`,
-  );
-
-  await gosma.waitFor({ state: 'detached', timeout: 2000 });
-  conferir((await frasco.getAttribute('aria-pressed')) === 'false', 'o frasco não voltou ao repouso');
-
-  await contexto.close();
-  console.log('frasco mecânico: espalha a gosma, segura por 3 segundos e puxa de volta ao vial');
 }
 
 // -------------------------------------------------------------- skip link

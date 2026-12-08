@@ -75,18 +75,19 @@
   filter: drop-shadow(0 0.35rem 0.45rem rgb(0 0 0 / 45%));
 }
 
-.pose {
+.peca {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.arte {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  opacity: 0;
   pointer-events: none;
-}
-
-.pose[data-visivel='true'] {
-  opacity: 1;
 }
 
 .olho {
@@ -95,10 +96,6 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-}
-
-.olho[data-visivel='false'] {
-  display: none;
 }
 
 .pupila {
@@ -129,18 +126,27 @@
   transform: scale(0.62);
 }
 
-/* O frasco, abraçado na altura das mãos. */
+/*
+ * O frasco, seguro pelas duas mãos na frente da barriga. O balanço (JS) gira pela boca do frasco,
+ * onde as garras pegam; as garras são redesenhadas por cima do vidro.
+ */
 .frasco {
   position: absolute;
-  inset-inline-start: 62%;
-  inset-block-start: 47%;
-  width: 27%;
+  inset-inline-start: 75.9%;
+  inset-block-start: 60.9%;
+  width: 26%;
   aspect-ratio: 560 / 613;
-  transform-origin: 50% 80%;
+  transform-origin: 50% 8%;
   pointer-events: none;
 }
 
-.frasco img {
+.vidro {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 80%;
+}
+
+.vidro img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -148,55 +154,15 @@
 
 /* ---------------------------------------------------------- animações por estado */
 
-.corpo[data-estado='andando'] .anima {
-  animation: gingar 0.52s ease-in-out infinite;
-}
-
-.corpo[data-turbo='true'][data-estado='andando'] .anima {
-  animation-duration: 0.22s;
-}
-
 .corpo[data-turbo='true'] .anima {
   filter: drop-shadow(0 0.35rem 0.45rem rgb(0 0 0 / 45%)) drop-shadow(0 0 0.6rem rgb(201 255 61 / 75%));
 }
 
-.corpo[data-estado='parado'] .anima {
-  animation: respirar 3.2s ease-in-out infinite;
-}
-
-.corpo[data-estado='parado'] .frasco {
-  animation: balancar-frasco 3.2s ease-in-out infinite;
-}
-
-.corpo[data-estado='segurado'] .anima {
-  animation: espernear 0.34s ease-in-out infinite;
-}
-
-.corpo[data-estado='tonto'] .anima {
-  animation: cambalear 0.8s ease-in-out infinite;
-}
-
-.corpo[data-estado='dormindo'] .anima {
-  animation: roncar 2.6s ease-in-out infinite;
-}
-
-.corpo[data-estado='cocegas'] .anima {
-  animation: rir 0.12s linear infinite;
-}
-
-.corpo[data-estado='carinho'] .anima {
-  animation: amassar 0.5s ease-out 1;
-}
-
-.corpo[data-estado='bebendo'] .frasco {
+.corpo[data-estado='bebendo'] .vidro {
   animation: beber 1.5s ease-in-out 1 both;
 }
 
-.corpo[data-estado='bebendo'] .anima {
-  animation: inclinar-para-beber 1.5s ease-in-out 1 both;
-}
-
-.frasco[data-chegando='true'] {
+.vidro[data-chegando='true'] {
   animation: frasco-chega 0.85s cubic-bezier(0.3, 0.7, 0.4, 1.15) 1 both;
 }
 
@@ -286,8 +252,7 @@
   color: var(--color-glow);
 }
 
-.caco,
-.pingo {
+.caco {
   position: absolute;
   pointer-events: none;
   animation: estilhacar 1.1s cubic-bezier(0.2, 0.6, 0.4, 1) both;
@@ -300,125 +265,100 @@
   clip-path: polygon(0 20%, 70% 0, 100% 75%, 25% 100%);
 }
 
-.pingo {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--color-signal);
-  box-shadow: 0 0 0.35rem rgb(201 255 61 / 70%);
-}
-
-/* A poça de gosma que sobra no chão, e some devagar. */
-.poca {
+/*
+ * Manchas de gosma. Todas iguais em cor e acabamento, mudando só a forma pela superfície: poça
+ * no chão, borrão grudado na parede (metade fora da tela) ou no teto, com escorridos descendo.
+ */
+.mancha {
   position: absolute;
-  width: 6.5rem;
-  height: 1rem;
-  transform: translate(-50%, -100%);
-  border-radius: 48% 52% 45% 55% / 70% 65% 35% 30%;
+  border-radius: 46% 54% 52% 48% / 55% 45% 55% 45%;
   background:
-    radial-gradient(ellipse at 35% 35%, rgb(255 255 255 / 45%) 0 8%, transparent 12%),
-    radial-gradient(ellipse at 50% 60%, #d8ff5c 0%, var(--color-signal) 45%, #6f9d10 100%);
-  box-shadow: 0 0 0.9rem rgb(201 255 61 / 35%);
-  animation: poca 7s ease-out both;
+    radial-gradient(ellipse at 38% 32%, rgb(255 255 255 / 38%) 0 9%, transparent 14%),
+    radial-gradient(ellipse at 50% 50%, #d6ff5a 0%, var(--color-signal) 55%, #8fc21c 100%);
+  box-shadow:
+    0 0 0.8rem rgb(201 255 61 / 30%),
+    inset 0 -0.15rem 0.3rem rgb(60 90 0 / 35%);
+  animation: mancha 9s ease-out both;
   pointer-events: none;
 }
 
+.mancha[data-superficie='chao'] {
+  width: 6.5rem;
+  height: 1rem;
+  translate: -50% -100%;
+}
+
+.mancha[data-superficie='esquerda'],
+.mancha[data-superficie='direita'] {
+  width: 2.6rem;
+  height: 4.6rem;
+  translate: -50% -50%;
+}
+
+.mancha[data-superficie='teto'] {
+  width: 5.5rem;
+  height: 1.6rem;
+  translate: -50% -20%;
+}
+
+.escorrido {
+  position: absolute;
+  inset-block-start: 70%;
+  width: 0.5rem;
+  height: 3.2rem;
+  border-radius: 0 0 0.4rem 0.4rem;
+  background: linear-gradient(180deg, var(--color-signal), #b4ec2c 85%, #d6ff5a);
+  transform-origin: 50% 0;
+  animation: escorrer 3.2s cubic-bezier(0.3, 0.1, 0.4, 1) both;
+}
+
+.escorrido::after {
+  content: '';
+  position: absolute;
+  inset-block-end: -0.25rem;
+  inset-inline-start: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.escorrido:nth-child(1) {
+  inset-inline-start: 22%;
+}
+
+.escorrido:nth-child(2) {
+  inset-inline-start: 50%;
+  height: 4.6rem;
+  animation-duration: 4.2s;
+}
+
+.escorrido:nth-child(3) {
+  inset-inline-start: 72%;
+  height: 2.2rem;
+  animation-duration: 2.6s;
+}
+
+/* Na parede só um lado aparece: os escorridos ficam no meio visível do borrão. */
+.mancha[data-superficie='esquerda'] .escorrido:nth-child(1),
+.mancha[data-superficie='direita'] .escorrido:nth-child(3) {
+  display: none;
+}
+
+.mancha[data-superficie='esquerda'] .escorrido:nth-child(2) {
+  inset-inline-start: 62%;
+}
+
+.mancha[data-superficie='direita'] .escorrido:nth-child(2) {
+  inset-inline-start: 30%;
+}
+
+.mancha[data-superficie='chao'] .escorrido {
+  display: none;
+}
+
 /* --------------------------------------------------------------------- keyframes */
-
-@keyframes gingar {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-3deg);
-  }
-  50% {
-    transform: translateY(-5%) rotate(3deg);
-  }
-}
-
-@keyframes respirar {
-  0%,
-  100% {
-    transform: scale(1, 1);
-  }
-  50% {
-    transform: scale(1.012, 0.985);
-  }
-}
-
-@keyframes balancar-frasco {
-  0%,
-  100% {
-    transform: rotate(-2deg);
-  }
-  50% {
-    transform: rotate(3deg);
-  }
-}
-
-@keyframes espernear {
-  0%,
-  100% {
-    transform: rotate(-3deg) translateY(0);
-  }
-  50% {
-    transform: rotate(3deg) translateY(2%);
-  }
-}
-
-@keyframes cambalear {
-  0%,
-  100% {
-    transform: rotate(-6deg) translateX(-2%);
-  }
-  50% {
-    transform: rotate(6deg) translateX(2%);
-  }
-}
-
-@keyframes roncar {
-  0%,
-  100% {
-    transform: scale(1, 1) translateY(2%);
-  }
-  50% {
-    transform: scale(1.03, 0.96) translateY(2%);
-  }
-}
-
-@keyframes rir {
-  0% {
-    transform: translateX(-3%) rotate(-2deg);
-  }
-  50% {
-    transform: translateX(3%) rotate(2deg);
-  }
-  100% {
-    transform: translateX(-3%) rotate(-2deg);
-  }
-}
-
-@keyframes amassar {
-  0% {
-    transform: scale(1.08, 0.9);
-  }
-  45% {
-    transform: scale(0.95, 1.06);
-  }
-  100% {
-    transform: scale(1, 1);
-  }
-}
-
-@keyframes inclinar-para-beber {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  35%,
-  70% {
-    transform: rotate(-7deg);
-  }
-}
 
 @keyframes beber {
   0%,
@@ -427,7 +367,8 @@
   }
   35%,
   70% {
-    transform: translate(-18%, -118%) rotate(-128deg);
+    /* Sobe até logo abaixo da cabeça e entorna. */
+    transform: translate(-12%, -205%) rotate(-62deg);
   }
 }
 
@@ -503,22 +444,33 @@
   }
 }
 
-@keyframes poca {
+@keyframes mancha {
   0% {
     opacity: 0;
-    transform: translate(-50%, -100%) scale(0.2, 0.5);
+    scale: 0.2 0.4;
   }
-  8% {
-    opacity: 0.95;
-    transform: translate(-50%, -100%) scale(1.05, 1);
+  6% {
+    opacity: 0.97;
+    scale: 1.08 1;
   }
-  70% {
-    opacity: 0.85;
-    transform: translate(-50%, -100%) scale(1, 1);
+  12% {
+    scale: 1;
+  }
+  75% {
+    opacity: 0.92;
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -100%) scale(0.85, 0.8);
+  }
+}
+
+@keyframes escorrer {
+  0%,
+  10% {
+    scale: 1 0;
+  }
+  100% {
+    scale: 1 1;
   }
 }
 

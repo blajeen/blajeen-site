@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import { LabProps } from '@/components/brand/LabProps';
 import { MascoteVivo } from '@/components/brand/mascote/MascoteVivo';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SkipLink } from '@/components/layout/SkipLink';
@@ -104,8 +103,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MotionProvider>
           <BootSequence />
           <SkipLink />
-          {/* Camada de ambiente: acompanha a rolagem, atrás de todo o conteúdo. */}
-          <LabProps />
           <SiteHeader />
           <EnglishTranslation />
           <main id="conteudo" className="pt-16 sm:pt-[4.5rem]">

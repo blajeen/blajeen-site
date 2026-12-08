@@ -16,7 +16,7 @@ import {
   type Mundo,
 } from './fisica';
 
-const mundo: Mundo = { largura: 1440, altura: 900, l: 110, a: 124, reservaEsquerda: 80, reservaDireita: 0 };
+const mundo: Mundo = { largura: 1440, altura: 900, l: 110, a: 124 };
 const fixo = () => 0.5;
 
 /** Roda a simulação até `ms`, juntando os eventos. */
@@ -84,15 +84,55 @@ describe('mascote: física', () => {
     expect(eventos.some((e) => e.tipo === 'quebrou')).toBe(false);
   });
 
+  it('acelera ao sair e freia ao chegar, sem passar do ponto', () => {
+    const m = criar(mundo, 0);
+    m.estado = 'andando';
+    m.alvoX = m.x + 300;
+    const velocidades: number[] = [];
+    let agora = 0;
+    while (m.estado === 'andando' && agora < 20000) {
+      agora += 16;
+      passo(m, mundo, 0.016, agora, fixo);
+      velocidades.push(m.vel);
+    }
+    expect(m.estado).toBe('parado');
+    expect(velocidades[0]).toBeLessThan(5);
+    expect(Math.max(...velocidades)).toBeGreaterThan(40);
+    expect(velocidades.at(-2)).toBeLessThan(15);
+  });
+
   it('arremessado de lado quica na parede e nunca sai da tela', () => {
     const m = criar(mundo, 0);
     pegar(m);
     m.y = chao(mundo) - 300;
     soltar(m, 2400, -200);
     const { eventos } = rodar(m, 0, 3000);
-    expect(eventos).toContainEqual({ tipo: 'bateu-parede', lado: 'direita' });
+    expect(eventos.some((e) => e.tipo === 'bateu-parede' && e.lado === 'direita')).toBe(true);
     expect(m.x).toBeLessThanOrEqual(mundo.largura - mundo.l);
     expect(m.x).toBeGreaterThanOrEqual(0);
+  });
+
+  it('arremessado com força na parede, espatifa o frasco grudado nela e cai tonto', () => {
+    const m = criar(mundo, 0);
+    pegar(m);
+    m.y = chao(mundo) - 600;
+    soltar(m, 2400, -300);
+    const { eventos } = rodar(m, 0, 3000);
+    const quebra = eventos.find((e) => e.tipo === 'quebrou');
+    expect(quebra).toMatchObject({ superficie: 'direita', x: mundo.largura });
+    expect(eventos.filter((e) => e.tipo === 'quebrou')).toHaveLength(1);
+    expect(eventos.some((e) => e.tipo === 'tonteou')).toBe(true);
+  });
+
+  it('um toque de leve na parede não quebra nada', () => {
+    const m = criar(mundo, 0);
+    pegar(m);
+    m.x = mundo.largura - mundo.l - 30;
+    m.y = chao(mundo) - 20;
+    soltar(m, 400, 0);
+    const { eventos } = rodar(m, 0, 2000);
+    expect(eventos.some((e) => e.tipo === 'quebrou')).toBe(false);
+    expect(m.temFrasco).toBe(true);
   });
 
   it('o pulinho de carinho nunca é forte o bastante para tontear', () => {

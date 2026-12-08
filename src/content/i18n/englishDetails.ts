@@ -197,7 +197,6 @@ export const englishDetailsCopy: Readonly<Record<string, string>> = {
   "Página pública da Barbearia Aurora, a demonstração do Barbelio.": "Public page for Barbearia Aurora, the Barbelio demo.",
   "Prévia da agenda semanal de atendimentos com dados fictícios.": "Preview of the weekly appointment schedule with sample data.",
   "Prévia da visão geral da barbearia, com indicadores demonstrativos.": "Preview of the barbershop dashboard with sample metrics.",
-  "Explodir o frasco de gosma": "Pop the slime bottle",
   "Não preencha este campo": "Leave this field empty",
   "voce@exemplo.com": "you@example.com",
   "voce@empresa.com.br": "you@company.com",

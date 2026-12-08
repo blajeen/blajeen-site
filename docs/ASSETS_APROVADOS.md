@@ -118,10 +118,9 @@ sem medir é como o texto vira ilegível.
 Fornecido pelo titular em 17 de agosto de 2026. Servido em `public/brand/vial.png`
 (1224 × 1285, com transparência real).
 
-Acento decorativo espalhado pelos cantos das seções com texto, via
-`src/components/brand/LabVial.tsx`. Segue as mesmas regras do mascote: `aria-hidden`, sem texto
-alternativo, sem ponteiro, atrás do conteúdo, e parado com movimento reduzido ou desligado. Menor
-que o mascote de propósito — ele pontua, não protagoniza.
+Desde 08/12/2026, a pedido do titular, **não existe mais frasco solto no site**: o botão fixo do
+canto (e a explosão de gosma que cobria a tela) saiu. O único frasco é o que o dinorobô carrega nas
+mãos, com a arte `vial-mechanical.png`.
 
 ## Mascote do laboratório — dinorobô
 
@@ -140,18 +139,29 @@ saídas.
 Uso no site, via `src/components/brand/mascote/MascoteVivo.tsx` (desde 08/12/2026, a pedido do
 titular, no lugar do adesivo parado no canto):
 
-- é um mascote vivo que passeia pelo pé da tela carregando o frasco `vial-mechanical.png` nas mãos;
+- é um mascote vivo que passeia pelo pé da tela segurando o frasco `vial-mechanical.png` com as
+  duas mãos; as garras são redesenhadas por cima do vidro, para envolvê-lo;
+- a arte de olhos abertos é recortada em peças (`mascote/esqueleto.ts`: cauda, corpo, perna de
+  trás, perna da frente, cabeça com pescoço) que giram nas articulações. O passo é amarrado à
+  distância andada, para o pé plantado não escorregar; ele acelera ao sair e freia ao chegar; cauda,
+  cabeça e frasco seguem com atraso de mola; o corpo amassa ao pousar na proporção do impacto;
+- a pose de olhos fechados não é usada: ela não está alinhada pixel a pixel com a aberta. Piscar e
+  dormir usam uma pálpebra de metal em SVG;
 - a íris é redesenhada em SVG sobre o olho da arte (centro em 717 × 152 na caixa de 801 × 900),
   para a pupila acompanhar o cursor; a arte em si não muda;
 - dez interações: passeio sozinho; olho que segue o cursor; clique = carinho (pulinho e coração);
   quatro ou mais cliques = cócegas; arrastar segurando; arremessar com quique nas bordas; queda de
   mais de ~16 cm deixa ele tonto (olho em espiral e estrelas) e quebra o frasco em cacos e poça de
-  gosma, e um frasco novo chega do alto depois; dois cliques = bebe a gosma e fica turbinado;
-  soneca após 25 s sem interação (pose de olhos fechados e "z"); susto com rolagem rápida;
+  gosma, e um frasco novo chega do alto depois; arremessado com força contra a lateral ou o teto
+  (a base do header), o frasco se espatifa ali e deixa uma mancha de gosma grudada, escorrendo, e
+  ele cai tonto; dois cliques = bebe a gosma e fica turbinado; soneca após 25 s sem interação
+  (pálpebra fechada e "z"); susto com rolagem rápida;
+- as manchas de gosma (chão, parede e teto) são uniformes: a mesma cor e o mesmo acabamento, só a
+  forma muda com a superfície; somem sozinhas em 9 s;
 - é um botão com nome acessível e instruções para leitor de tela; teclado: Enter faz carinho, B
   bebe, setas andam; a física fica em `mascote/fisica.ts`, coberta por testes;
-- a camada (z 44) não captura ponteiro: só o corpo dele aceita clique; fica abaixo do frasco fixo,
-  do header e da gaveta, e o passeio evita o canto onde mora o frasco fixo;
+- a camada (z 44) não captura ponteiro: só o corpo dele aceita clique; fica abaixo do header e da
+  gaveta;
 - parado, de olhos abertos e sem animação com `prefers-reduced-motion` ou `MOVIMENTO: DESLIGADO`;
   aí só o carinho responde;
 - oculto abaixo de 640 px, onde não há borda livre fora da coluna de leitura;

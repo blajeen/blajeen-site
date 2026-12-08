@@ -29,7 +29,18 @@ import {
   type Estado,
   type Mascote,
   type Mundo,
+  type Superficie,
 } from './fisica';
+import {
+  POSE_PARADA,
+  amassar,
+  criarEsqueleto,
+  estiloDaPeca,
+  pose as calcularPose,
+  type Esqueleto,
+  type NomeDaPeca,
+  type Pose,
+} from './esqueleto';
 import styles from './MascoteVivo.module.css';
 
 const ARTE = { largura: 801, altura: 900 };
@@ -38,12 +49,25 @@ const FRASCO = { largura: 560, altura: 613 };
 const OLHO = { x: 717, y: 152 };
 const SONECA_APOS = 25000;
 const JANELA_DE_CLIQUES = 280;
-const RESERVA_DO_FRASCO_FIXO = 84;
+
+const DURACAO_DA_MANCHA = 9000;
 
 type Efeito =
   | { id: number; tipo: 'coracao' | 'brilho'; x: number; y: number; dx: number; atraso: number }
-  | { id: number; tipo: 'caco' | 'pingo'; x: number; y: number; dx: number; dy: number; giro: number }
-  | { id: number; tipo: 'poca'; x: number; y: number };
+  | { id: number; tipo: 'caco'; x: number; y: number; dx: number; dy: number; giro: number }
+  | { id: number; tipo: 'mancha'; x: number; y: number; superficie: Superficie };
+
+/** Peças desenhadas a partir da mesma arte, de trás para a frente. */
+const PECAS_DO_CORPO: NomeDaPeca[] = ['cauda', 'corpo', 'pernaTras', 'pernaFrente', 'cabeca'];
+
+/** A base do header fixo, se houver: é ali que ele bate a cabeça quando é jogado para cima. */
+function medirTeto(): number {
+  const header = document.querySelector('.site-header');
+  if (!header) return 0;
+  const caixa = header.getBoundingClientRect();
+  const fixo = getComputedStyle(header).position;
+  return (fixo === 'fixed' || fixo === 'sticky') && caixa.top <= 1 ? Math.max(0, caixa.bottom) : 0;
+}
 
 const CONSULTA_TELA = '(min-width: 40rem)';
 function assinarTela(aoMudar: () => void) {
@@ -60,7 +84,11 @@ const MENSAGENS: Partial<Record<Estado, string>> = {
 };
 
 /**
- * O dinorobô de um olho só, carregando o frasco de gosma pelo pé da tela.
+ * O dinorobô de um olho só, carregando o frasco de gosma nas mãos pelo pé da tela.
+ *
+ * A arte é recortada em peças (`esqueleto.ts`) que giram nas articulações: passos amarrados à
+ * distância andada, cauda e cabeça com atraso de mola, amasso ao pousar. Bater com força nas
+ * bordas da tela espatifa o frasco e deixa a gosma grudada ali.
  *
  * Dez interações: passeio sozinho; olho que segue o cursor; carinho com pulinho e coração;
  * cócegas; arrastar segurando; arremessar com quique nas bordas; queda alta que tonteia e quebra o
@@ -78,6 +106,11 @@ export function MascoteVivo() {
   const giroRef = useRef<HTMLDivElement>(null);
   const viraRef = useRef<HTMLDivElement>(null);
   const pupilaRef = useRef<SVGGElement>(null);
+  const palpebraRef = useRef<SVGGElement>(null);
+  const frascoRef = useRef<HTMLSpanElement>(null);
+  const pecasRef = useRef<Partial<Record<NomeDaPeca, HTMLSpanElement | null>>>({});
+  const esqueletoRef = useRef<Esqueleto | null>(null);
+  const piscandoRef = useRef(false);
   const mascoteRef = useRef<Mascote | null>(null);
   const mundoRef = useRef<Mundo | null>(null);
   const ponteiroRef = useRef<{ x: number; y: number } | null>(null);
@@ -106,7 +139,9 @@ export function MascoteVivo() {
 
   const piscaLivre = ativo && (estado === 'parado' || estado === 'andando');
   const piscando = usePiscada(piscaLivre);
-  const olhoFechado = estado === 'dormindo' || (piscaLivre && piscando);
+  useEffect(() => {
+    piscandoRef.current = piscaLivre && piscando;
+  }, [piscaLivre, piscando]);
 
   const depois = useCallback((acao: () => void, ms: number) => {
     const id = setTimeout(() => {
@@ -154,27 +189,29 @@ export function MascoteVivo() {
   );
 
   const quebrarFrasco = useCallback(
-    (x: number, chaoY: number) => {
-      const cacos: Efeito[] = Array.from({ length: 7 }, (_, i) => ({
-        id: novoId(),
-        tipo: 'caco',
-        x,
-        y: chaoY - 30,
-        dx: (i - 3) * 26 + (i % 2 ? 9 : -9),
-        dy: -40 - ((i * 37) % 60),
-        giro: (i % 2 ? 1 : -1) * (180 + i * 60),
-      }));
-      const pingos: Efeito[] = Array.from({ length: 6 }, (_, i) => ({
-        id: novoId(),
-        tipo: 'pingo',
-        x,
-        y: chaoY - 26,
-        dx: (i - 2.5) * 30,
-        dy: -70 - ((i * 23) % 50),
-        giro: 0,
-      }));
-      adicionarEfeitos([...cacos, ...pingos], 1300);
-      adicionarEfeitos([{ id: novoId(), tipo: 'poca', x, y: chaoY }], 7000);
+    (x: number, y: number, superficie: Superficie) => {
+      // Os cacos saem para longe da superfície onde o vidro bateu.
+      const cacos: Efeito[] = Array.from({ length: 8 }, (_, i) => {
+        const leque = (i - 3.5) * 24 + (i % 2 ? 8 : -8);
+        const forca = 50 + ((i * 37) % 55);
+        const [dx, dy] =
+          superficie === 'chao'
+            ? [leque, -forca]
+            : superficie === 'teto'
+              ? [leque, forca * 0.6]
+              : [(superficie === 'esquerda' ? 1 : -1) * forca, leque * 0.7];
+        return {
+          id: novoId(),
+          tipo: 'caco',
+          x,
+          y: superficie === 'chao' ? y - 30 : y,
+          dx,
+          dy,
+          giro: (i % 2 ? 1 : -1) * (180 + i * 60),
+        };
+      });
+      adicionarEfeitos(cacos, 1300);
+      adicionarEfeitos([{ id: novoId(), tipo: 'mancha', x, y, superficie }], DURACAO_DA_MANCHA);
     },
     [adicionarEfeitos],
   );
@@ -182,26 +219,41 @@ export function MascoteVivo() {
   const medir = useCallback((): Mundo | null => {
     const corpo = corpoRef.current;
     if (!corpo) return null;
-    const largo = window.matchMedia('(min-width: 80rem)').matches;
     const mundo: Mundo = {
       largura: window.innerWidth,
       altura: window.innerHeight,
       l: corpo.offsetWidth,
       a: corpo.offsetHeight,
-      // O frasco fixo mora à esquerda a partir de 80rem e à direita abaixo disso (LabProps).
-      reservaEsquerda: largo ? RESERVA_DO_FRASCO_FIXO : 0,
-      reservaDireita: largo ? 0 : RESERVA_DO_FRASCO_FIXO,
+      topo: medirTeto(),
     };
     mundoRef.current = mundo;
     return mundo;
   }, []);
 
-  const desenhar = useCallback(() => {
+  const desenhar = useCallback((p: Pose = POSE_PARADA) => {
     const m = mascoteRef.current;
     if (!m) return;
     if (corpoRef.current) corpoRef.current.style.transform = `translate3d(${m.x}px, ${m.y}px, 0)`;
-    if (giroRef.current) giroRef.current.style.transform = `rotate(${m.inclinacao}deg)`;
-    if (viraRef.current) viraRef.current.style.transform = `scaleX(${m.direcao})`;
+    if (giroRef.current) {
+      giroRef.current.style.transform = `translateY(${p.sobe.toFixed(2)}px) rotate(${(
+        m.inclinacao + p.giro * m.direcao
+      ).toFixed(2)}deg) scale(${p.escalaX.toFixed(3)}, ${p.escalaY.toFixed(3)})`;
+    }
+    if (viraRef.current) {
+      viraRef.current.style.transform = `scaleX(${(m.estado === 'segurado' || m.estado === 'voando' || p === POSE_PARADA ? m.direcao : p.vira).toFixed(3)})`;
+    }
+    const pecas = pecasRef.current;
+    const girar = (nome: NomeDaPeca, graus: number, sobe = 0) => {
+      const no = pecas[nome];
+      if (no) no.style.transform = `translateY(${sobe.toFixed(2)}px) rotate(${graus.toFixed(2)}deg)`;
+    };
+    girar('cabeca', p.cabeca);
+    girar('cauda', p.cauda);
+    girar('pernaTras', p.pernaTras, p.pernaTrasSobe);
+    girar('pernaFrente', p.pernaFrente, p.pernaFrenteSobe);
+    if (frascoRef.current) frascoRef.current.style.transform = `rotate(${p.frasco.toFixed(2)}deg)`;
+    // Pálpebra de metal: desce sobre o olho (100 unidades da arte = fechada).
+    palpebraRef.current?.setAttribute('transform', `translate(0 ${(p.palpebra * 100).toFixed(1)})`);
   }, []);
 
   /** Sincroniza o React com o estado da simulação (só quando algo mudou). */
@@ -244,6 +296,8 @@ export function MascoteVivo() {
 
     let quadro = 0;
     let anterior = performance.now();
+    if (!esqueletoRef.current) esqueletoRef.current = criarEsqueleto(m);
+    const esqueleto = esqueletoRef.current;
     let ultimoEstado = m.estado;
     let ultimaDirecao = m.direcao;
     let ultimoTurbo = m.turboAte > 0;
@@ -260,9 +314,15 @@ export function MascoteVivo() {
 
       const eventos = passo(m, mundoAtual, dt, instante);
       for (const evento of eventos) {
-        if (evento.tipo === 'quebrou') {
-          quebrarFrasco(evento.x, evento.y);
-          setAviso('O frasco caiu e quebrou.');
+        if (evento.tipo === 'pousou') {
+          amassar(esqueleto, evento.impacto);
+        } else if (evento.tipo === 'quebrou') {
+          quebrarFrasco(evento.x, evento.y, evento.superficie);
+          setAviso(
+            evento.superficie === 'chao'
+              ? 'O frasco caiu e quebrou.'
+              : 'O frasco se espatifou na borda da tela.',
+          );
         } else if (evento.tipo === 'recuperou' && evento.precisaDeFrasco) {
           // Um frasco novo chega do alto, direto nas mãos.
           receberFrasco(m);
@@ -274,6 +334,14 @@ export function MascoteVivo() {
       // Olho acompanhando o cursor, no referencial da arte (que pode estar espelhada).
       const pupila = pupilaRef.current;
       const ponteiro = ponteiroRef.current;
+      const olhoAgora = pontoDaCabeca();
+      const p = calcularPose(esqueleto, m, {
+        t: instante / 1000,
+        dt: Math.min(dt, 1 / 20),
+        altura: mundoAtual.a,
+        olhar: ponteiro ? { dx: ponteiro.x - olhoAgora.x, dy: ponteiro.y - olhoAgora.y } : null,
+        piscando: piscandoRef.current,
+      });
       if (pupila) {
         let ox = 0;
         let oy = 0;
@@ -289,7 +357,7 @@ export function MascoteVivo() {
         pupila.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`);
       }
 
-      desenhar();
+      desenhar(p);
 
       const turboAgora = m.turboAte > 0;
       if (m.estado !== ultimoEstado || m.direcao !== ultimaDirecao || turboAgora !== ultimoTurbo) {
@@ -457,7 +525,7 @@ export function MascoteVivo() {
 
     const agora = performance.now();
     m.x = Math.min(Math.max(evento.clientX - arrasto.offX, 0), mundo.largura - mundo.l);
-    m.y = Math.min(Math.max(evento.clientY - arrasto.offY, 0), mundo.altura - mundo.a - 10);
+    m.y = Math.min(Math.max(evento.clientY - arrasto.offY, mundo.topo ?? 0), mundo.altura - mundo.a - 10);
     arrasto.amostras.push({ x: evento.clientX, y: evento.clientY, t: agora });
     arrasto.amostras = arrasto.amostras.filter((a) => agora - a.t < 90);
     const primeira = arrasto.amostras[0];
@@ -524,17 +592,22 @@ export function MascoteVivo() {
   return (
     <div className={styles.camada} data-mascote-vivo="" data-movimento={ativo}>
       {efeitos.map((efeito) =>
-        efeito.tipo === 'poca' ? (
+        efeito.tipo === 'mancha' ? (
           <span
             key={efeito.id}
-            className={styles.poca}
+            className={styles.mancha}
+            data-superficie={efeito.superficie}
             style={{ left: efeito.x, top: efeito.y }}
             aria-hidden="true"
-          />
-        ) : efeito.tipo === 'caco' || efeito.tipo === 'pingo' ? (
+          >
+            <span className={styles.escorrido} />
+            <span className={styles.escorrido} />
+            <span className={styles.escorrido} />
+          </span>
+        ) : efeito.tipo === 'caco' ? (
           <span
             key={efeito.id}
-            className={efeito.tipo === 'caco' ? styles.caco : styles.pingo}
+            className={styles.caco}
             style={
               {
                 left: efeito.x,
@@ -588,71 +661,104 @@ export function MascoteVivo() {
         <div ref={giroRef} className={styles.giro}>
           <div ref={viraRef} className={styles.vira}>
             <div className={styles.anima}>
-              <Image
-                src="/brand/dinorobo-olhos-abertos.png"
-                alt=""
-                width={ARTE.largura}
-                height={ARTE.altura}
-                sizes="120px"
-                draggable={false}
-                className={styles.pose}
-                data-visivel={!olhoFechado}
-              />
-              <Image
-                src="/brand/dinorobo-olhos-fechados.png"
-                alt=""
-                width={ARTE.largura}
-                height={ARTE.altura}
-                sizes="120px"
-                draggable={false}
-                className={styles.pose}
-                data-visivel={olhoFechado}
-              />
-
-              {/* A íris redesenhada por cima da arte, para a pupila poder olhar em volta. */}
-              <svg
-                className={styles.olho}
-                viewBox={`0 0 ${ARTE.largura} ${ARTE.altura}`}
-                data-visivel={!olhoFechado}
-                aria-hidden="true"
-              >
-                <defs>
-                  <radialGradient id="mascote-iris" cx="50%" cy="55%" r="50%">
-                    <stop offset="0%" stopColor="#5ff8ff" />
-                    <stop offset="55%" stopColor="#06def5" />
-                    <stop offset="85%" stopColor="#0398c0" />
-                    <stop offset="100%" stopColor="#034a66" />
-                  </radialGradient>
-                </defs>
-                <circle cx={OLHO.x} cy={OLHO.y} r="46" fill="url(#mascote-iris)" />
-                <g ref={pupilaRef}>
-                  <g className={styles.pupila}>
-                    <circle cx={OLHO.x} cy={OLHO.y} r="25" fill="#070b0e" />
-                    <circle cx={OLHO.x - 9} cy={OLHO.y - 10} r="7" fill="#e8ffff" opacity="0.9" />
-                  </g>
-                  <path
-                    className={styles.espiral}
-                    d={`M${OLHO.x} ${OLHO.y} m0 -4 a4 4 0 1 1 -4 4 a9 9 0 1 1 9 9 a15 15 0 1 1 -15 -15 a22 22 0 1 1 22 22 a29 29 0 1 1 -29 -29`}
-                    fill="none"
-                    stroke="#070b0e"
-                    strokeWidth="6"
-                    strokeLinecap="round"
+              {PECAS_DO_CORPO.map((nome) => (
+                <span
+                  key={nome}
+                  ref={(no) => {
+                    pecasRef.current[nome] = no;
+                  }}
+                  className={styles.peca}
+                  data-peca={nome}
+                  style={estiloDaPeca(nome)}
+                >
+                  <Image
+                    src="/brand/dinorobo-olhos-abertos.png"
+                    alt=""
+                    width={ARTE.largura}
+                    height={ARTE.altura}
+                    sizes="120px"
+                    draggable={false}
+                    className={styles.arte}
                   />
-                </g>
-              </svg>
+                  {nome === 'cabeca' ? (
+                    // A íris redesenhada por cima da arte, para a pupila olhar em volta, e uma
+                    // pálpebra de metal para piscar e dormir.
+                    <svg
+                      className={styles.olho}
+                      viewBox={`0 0 ${ARTE.largura} ${ARTE.altura}`}
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <radialGradient id="mascote-iris" cx="50%" cy="55%" r="50%">
+                          <stop offset="0%" stopColor="#5ff8ff" />
+                          <stop offset="55%" stopColor="#06def5" />
+                          <stop offset="85%" stopColor="#0398c0" />
+                          <stop offset="100%" stopColor="#034a66" />
+                        </radialGradient>
+                        <linearGradient id="mascote-palpebra" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#e2e7e9" />
+                          <stop offset="70%" stopColor="#a3aeb3" />
+                          <stop offset="100%" stopColor="#6d797f" />
+                        </linearGradient>
+                        <clipPath id="mascote-globo">
+                          <circle cx={OLHO.x} cy={OLHO.y} r="50" />
+                        </clipPath>
+                      </defs>
+                      <circle cx={OLHO.x} cy={OLHO.y} r="46" fill="url(#mascote-iris)" />
+                      <g ref={pupilaRef}>
+                        <g className={styles.pupila}>
+                          <circle cx={OLHO.x} cy={OLHO.y} r="25" fill="#070b0e" />
+                          <circle cx={OLHO.x - 9} cy={OLHO.y - 10} r="7" fill="#e8ffff" opacity="0.9" />
+                        </g>
+                        <path
+                          className={styles.espiral}
+                          d={`M${OLHO.x} ${OLHO.y} m0 -4 a4 4 0 1 1 -4 4 a9 9 0 1 1 9 9 a15 15 0 1 1 -15 -15 a22 22 0 1 1 22 22 a29 29 0 1 1 -29 -29`}
+                          fill="none"
+                          stroke="#070b0e"
+                          strokeWidth="6"
+                          strokeLinecap="round"
+                        />
+                      </g>
+                      <g clipPath="url(#mascote-globo)">
+                        <g ref={palpebraRef}>
+                          <rect x={OLHO.x - 60} y={OLHO.y - 150} width="120" height="100" fill="url(#mascote-palpebra)" />
+                          <rect x={OLHO.x - 60} y={OLHO.y - 55} width="120" height="5" fill="#1c2427" />
+                        </g>
+                      </g>
+                    </svg>
+                  ) : null}
+                </span>
+              ))}
 
               {temFrasco ? (
-                <span className={styles.frasco} data-chegando={frascoChegando}>
-                  <Image
-                    src="/brand/vial-mechanical.png"
-                    alt=""
-                    width={FRASCO.largura}
-                    height={FRASCO.altura}
-                    sizes="40px"
-                    draggable={false}
-                  />
+                <span ref={frascoRef} className={styles.frasco}>
+                  <span className={styles.vidro} data-chegando={frascoChegando}>
+                    <Image
+                      src="/brand/vial-mechanical.png"
+                      alt=""
+                      width={FRASCO.largura}
+                      height={FRASCO.altura}
+                      sizes="40px"
+                      draggable={false}
+                    />
+                  </span>
                 </span>
               ) : null}
+
+              {/* As garras por cima do vidro: são elas que seguram o frasco. */}
+              {(['garraEsquerda', 'garraDireita'] as const).map((nome) => (
+                <span key={nome} className={styles.peca} style={estiloDaPeca(nome)}>
+                  <Image
+                    src="/brand/dinorobo-olhos-abertos.png"
+                    alt=""
+                    width={ARTE.largura}
+                    height={ARTE.altura}
+                    sizes="120px"
+                    draggable={false}
+                    className={styles.arte}
+                  />
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -671,7 +777,7 @@ export function MascoteVivo() {
 
       <span id="mascote-dicas" className="sr-only">
         {ativo
-          ? 'Enter faz carinho, B faz ele beber a gosma e as setas o fazem andar. Com o mouse: um clique é carinho, dois cliques ele bebe, vários cliques são cócegas, e dá para arrastar e soltar. Se cair de muito alto, ele fica tonto e o frasco quebra.'
+          ? 'Enter faz carinho, B faz ele beber a gosma e as setas o fazem andar. Com o mouse: um clique é carinho, dois cliques ele bebe, vários cliques são cócegas, e dá para arrastar e soltar. Se cair de muito alto ou bater com força numa borda da tela, ele fica tonto e o frasco quebra.'
           : 'Enter faz carinho. O movimento está desligado, então ele fica parado.'}
       </span>
       <span className="sr-only" role="status" aria-live="polite">

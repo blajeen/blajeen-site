@@ -124,8 +124,9 @@ Estas decisões do titular prevalecem sobre o texto original onde houver conflit
    instante, no mesmo ritmo do mascote. A marca tipográfica em CSS (`LiveWordmark`) continua no
    header, onde vetor lê melhor que raster em 20 px.
 
-4. **Mascote e frasco pontuam os cantos** das seções com texto, atrás do conteúdo e com opacidade
-   baixa. Regras completas em `ASSETS_APROVADOS.md`.
+4. **O dinorobô vive no pé da tela** (desde 08/12/2026, no lugar do mascote e do frasco parados
+   nos cantos): passeia segurando o frasco e responde a cliques, arrasto e arremesso. Regras
+   completas em `ASSETS_APROVADOS.md`.
 
 O restante deste documento continua valendo: identidade, sistema visual, banners, gavetas,
 acessibilidade, rotas e critérios de publicação não mudaram.

@@ -322,43 +322,34 @@ const navegador = await chromium.launch();
   const pagina = await contexto.newPage();
   await pagina.goto(`${BASE}/contact`, { waitUntil: 'networkidle' });
 
-  const mascote = pagina.locator('[data-adereco="mascote"]');
-  conferir((await mascote.count()) === 1, 'a página de contato deveria ter um mascote');
+  const mascote = pagina.locator('[data-mascote="corpo"]');
+  conferir((await mascote.count()) === 1, 'a página de contato deveria ter o mascote vivo');
 
-  const decorativo = await mascote.evaluate((no) => {
-    // O que importa é estar fora da árvore, seja pelo próprio nó ou por um ancestral.
-    let escondido = false;
-    for (let atual = no; atual; atual = atual.parentElement) {
-      if (atual.getAttribute?.('aria-hidden') === 'true') {
-        escondido = true;
-        break;
-      }
-    }
-    return {
-      escondido,
-      poses: [...no.querySelectorAll('img')].map((img) => img.getAttribute('alt')),
-      eventos: getComputedStyle(no).pointerEvents,
-    };
-  });
-  conferir(decorativo.escondido, 'o mascote precisa ficar fora da árvore de acessibilidade');
-  conferir(decorativo.poses.length === 2, `o mascote precisa das duas poses (${decorativo.poses.length})`);
-  conferir(
-    decorativo.poses.every((alt) => alt === ''),
-    'as poses do mascote não podem ter texto alternativo: elas são decorativas',
-  );
-  conferir(decorativo.eventos === 'none', 'o mascote não pode capturar ponteiro');
+  // Agora ele é interativo: um botão com nome, poses sem texto alternativo próprio.
+  const interativo = await mascote.evaluate((no) => ({
+    tag: no.tagName,
+    nome: no.getAttribute('aria-label') ?? '',
+    poses: [...no.querySelectorAll('img')].map((img) => img.getAttribute('alt')),
+    eventos: getComputedStyle(no).pointerEvents,
+    camada: getComputedStyle(no.parentElement).pointerEvents,
+  }));
+  conferir(interativo.tag === 'BUTTON', 'o mascote vivo precisa ser um botão alcançável pelo teclado');
+  conferir(/Dinorob/.test(interativo.nome), `o mascote precisa de nome acessível (${interativo.nome})`);
+  conferir(interativo.poses.length === 3, `o mascote precisa das duas poses e do frasco (${interativo.poses.length})`);
+  conferir(interativo.poses.every((alt) => alt === ''), 'as imagens do mascote são decorativas');
+  conferir(interativo.eventos === 'auto', 'o corpo do mascote precisa aceitar clique e arrasto');
+  conferir(interativo.camada === 'none', 'a camada do mascote não pode capturar o resto da página');
 
-  await mascote.scrollIntoViewIfNeeded();
   // Espera as duas poses carregarem: a piscada só começa depois disso.
   await pagina.waitForFunction(
-    () => [...document.querySelectorAll('[data-adereco="mascote"] img')].every((img) => img.complete),
+    () => [...document.querySelectorAll('[data-mascote="corpo"] img')].every((img) => img.complete),
     null,
     { timeout: 15000 },
   );
 
   // Observa por tempo suficiente para pegar ao menos uma piscada.
   const piscou = await pagina.evaluate(async () => {
-    const fechado = document.querySelectorAll('[data-adereco="mascote"] img')[1];
+    const fechado = document.querySelectorAll('[data-mascote="corpo"] img')[1];
     const inicio = Date.now();
     while (Date.now() - inicio < 14000) {
       if (fechado.getAttribute('data-visivel') === 'true') return true;
@@ -368,8 +359,45 @@ const navegador = await chromium.launch();
   });
   conferir(piscou, 'o mascote não piscou em 14 s');
 
+  // Carinho: um clique dá um pulinho e solta um coração.
+  await pagina.mouse.move(10, 10);
+  await mascote.click();
+  await pagina.waitForTimeout(450);
+  conferir(
+    (await mascote.getAttribute('data-estado')) === 'carinho',
+    'um clique no mascote deveria virar carinho',
+  );
+
+  // Queda alta: arrastar para o alto e soltar deixa ele tonto e quebra o frasco.
+  await pagina.waitForTimeout(1500);
+  const caixa = await mascote.boundingBox();
+  const cx = caixa.x + caixa.width / 2;
+  const cy = caixa.y + caixa.height / 2;
+  await pagina.mouse.move(cx, cy);
+  await pagina.mouse.down();
+  for (let i = 1; i <= 15; i += 1) {
+    await pagina.mouse.move(cx, cy - i * 35);
+    await pagina.waitForTimeout(16);
+  }
+  await pagina.waitForTimeout(200);
+  await pagina.mouse.up();
+  await pagina.waitForTimeout(800);
+  conferir(
+    (await mascote.getAttribute('data-estado')) === 'tonto',
+    'solto do alto, o mascote deveria ficar tonto',
+  );
+  conferir(
+    (await mascote.locator('img').count()) === 2,
+    'na queda alta o frasco deveria quebrar',
+  );
+  await pagina.waitForTimeout(4000);
+  conferir(
+    (await mascote.locator('img').count()) === 3,
+    'depois da tontura um frasco novo deveria chegar',
+  );
+
   await contexto.close();
-  console.log('mascote: decorativo, duas poses e piscada viva');
+  console.log('mascote: botão acessível, piscada, carinho, queda com tontura e frasco novo');
 }
 
 {
@@ -379,23 +407,28 @@ const navegador = await chromium.launch();
   });
   const pagina = await contexto.newPage();
   await pagina.goto(`${BASE}/contact`, { waitUntil: 'networkidle' });
-  await pagina.locator('[data-adereco="mascote"]').scrollIntoViewIfNeeded();
+  const antes = await pagina.locator('[data-mascote="corpo"]').boundingBox();
   await pagina.waitForTimeout(9000);
 
   const estado = await pagina.evaluate(() => {
-    const poses = document.querySelectorAll('[data-adereco="mascote"] img');
+    const poses = document.querySelectorAll('[data-mascote="corpo"] img');
     return {
       aberto: poses[0]?.getAttribute('data-visivel'),
       fechado: poses[1]?.getAttribute('data-visivel'),
     };
   });
+  const depois = await pagina.locator('[data-mascote="corpo"]').boundingBox();
+  conferir(
+    antes && depois && antes.x === depois.x,
+    'com movimento reduzido o mascote não deveria passear',
+  );
   conferir(
     estado.aberto === 'true' && estado.fechado === 'false',
     `com movimento reduzido o mascote deveria ficar de olhos abertos (${JSON.stringify(estado)})`,
   );
 
   await contexto.close();
-  console.log('mascote: estático e de olhos abertos com movimento reduzido');
+  console.log('mascote: parado e de olhos abertos com movimento reduzido');
 }
 
 // ---------------------------------------------------- logo: lentes piscando
@@ -461,7 +494,8 @@ const navegador = await chromium.launch();
   conferir(posicao >= 0 && posicao < 140, `o botão do hero não levou à primeira seção (${posicao}px)`);
 
   /*
-   * Os adereços são fixos: acompanham a rolagem, ficam atrás do conteúdo e não capturam ponteiro.
+   * Os adereços são fixos e acompanham a rolagem. O mascote vivo passeia pelo pé da tela numa
+   * camada que não captura ponteiro (só o corpo dele aceita clique), abaixo do frasco fixo.
    */
   const adereços = await pagina.evaluate(() => {
     const ler = (seletor) => {
@@ -479,15 +513,15 @@ const navegador = await chromium.launch();
         largura: Math.round(caixa.width),
       };
     };
-    return { mascote: ler('[data-adereco="mascote"]'), frasco: ler('[data-adereco="frasco"]') };
+    return { mascote: ler('[data-mascote="corpo"]'), frasco: ler('[data-adereco="frasco"]') };
   });
 
   conferir(adereços.mascote !== null, 'o mascote não está na página');
   conferir(adereços.mascote?.posicao === 'fixed', 'a camada do mascote deveria ser fixa');
-  conferir(adereços.mascote?.eventos === 'none', 'o mascote não pode capturar ponteiro');
+  conferir(adereços.mascote?.eventos === 'none', 'a camada do mascote não pode capturar ponteiro');
   conferir(
-    adereços.mascote?.z === '0',
-    `o mascote deveria ficar atrás do conteúdo (z ${adereços.mascote?.z})`,
+    adereços.mascote?.z === '44',
+    `o mascote deveria ficar logo abaixo do frasco fixo (z ${adereços.mascote?.z})`,
   );
 
   conferir(adereços.frasco !== null, 'o frasco não está na página');
@@ -498,11 +532,11 @@ const navegador = await chromium.launch();
     `o frasco deveria ficar acessível acima do conteúdo (z ${adereços.frasco?.z})`,
   );
 
-  // Mascote no alto à direita; frasco no pé à esquerda.
+  // Mascote passeando no pé da tela; frasco no pé à esquerda.
   const tela = await pagina.evaluate(() => ({ w: window.innerWidth, h: window.innerHeight }));
   conferir(
-    (adereços.mascote?.esquerda ?? 0) > tela.w / 2,
-    'o mascote deveria ficar na metade direita da tela',
+    (adereços.mascote?.topo ?? 0) > tela.h / 2,
+    'o mascote deveria passear na metade de baixo da tela',
   );
   conferir(
     (adereços.frasco?.esquerda ?? tela.w) < tela.w / 2,
@@ -513,16 +547,16 @@ const navegador = await chromium.launch();
     'o frasco deveria ficar na metade de baixo da tela',
   );
 
-  // Continuam no lugar depois de rolar: é isso que "fixo" significa.
+  // Continua no pé da tela depois de rolar (o susto da rolagem é só um pulinho).
   await pagina.evaluate(() => window.scrollTo(0, 2200));
-  await pagina.waitForTimeout(300);
+  await pagina.waitForTimeout(1500);
   const depois = await pagina.evaluate(() => {
-    const no = document.querySelector('[data-adereco="mascote"]');
+    const no = document.querySelector('[data-mascote="corpo"]');
     return no ? Math.round(no.getBoundingClientRect().top) : -1;
   });
   conferir(
     Math.abs(depois - (adereços.mascote?.topo ?? 0)) <= 2,
-    `o mascote saiu do lugar ao rolar (${adereços.mascote?.topo} → ${depois})`,
+    `o mascote saiu do chão ao rolar (${adereços.mascote?.topo} → ${depois})`,
   );
 
   await contexto.close();

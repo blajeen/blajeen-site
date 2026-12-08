@@ -1,0 +1,539 @@
+/*
+ * Dinorobô vivo.
+ *
+ * A camada cobre a tela, mas não captura ponteiro: só o corpo do mascote aceita clique, toque e
+ * arrasto. Fica abaixo do frasco fixo (45), do header e da gaveta, para nunca tapar a navegação.
+ * A posição vem do JavaScript (transform no botão); o resto é CSS por estado.
+ */
+.camada {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  display: none;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+
+  --mascote-largura: clamp(5.25rem, 7.2vw, 7.25rem);
+}
+
+/* Mesmo limite do mascote antigo: abaixo de 640 px não sobra borda livre fora da leitura. */
+@media (min-width: 40rem) {
+  .camada {
+    display: block;
+  }
+}
+
+.corpo {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: var(--mascote-largura);
+  aspect-ratio: 801 / 900;
+  padding: 0;
+  border: 0;
+  border-radius: 1.25rem;
+  background: none;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* Antes do primeiro quadro, fica escondido fora da tela em vez de aparecer no canto. */
+  transform: translate3d(-200vw, 0, 0);
+  will-change: transform;
+}
+
+.corpo:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 4px;
+}
+
+.corpo[data-estado='segurado'] {
+  cursor: grabbing;
+}
+
+.giro,
+.vira,
+.anima {
+  position: absolute;
+  inset: 0;
+}
+
+.giro {
+  transform-origin: 50% 100%;
+}
+
+.corpo[data-estado='segurado'] .giro,
+.corpo[data-estado='voando'] .giro {
+  transform-origin: 50% 30%;
+}
+
+.anima {
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0.35rem 0.45rem rgb(0 0 0 / 45%));
+}
+
+.pose {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pose[data-visivel='true'] {
+  opacity: 1;
+}
+
+.olho {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.olho[data-visivel='false'] {
+  display: none;
+}
+
+.pupila {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 160ms ease-out;
+}
+
+.espiral {
+  display: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.corpo[data-estado='tonto'] .pupila {
+  display: none;
+}
+
+.corpo[data-estado='tonto'] .espiral {
+  display: inline;
+  animation: girar 0.9s linear infinite;
+}
+
+/* Susto e queda: a pupila encolhe. */
+.corpo[data-susto='true'] .pupila,
+.corpo[data-estado='voando'] .pupila,
+.corpo[data-estado='segurado'] .pupila {
+  transform: scale(0.62);
+}
+
+/* O frasco, abraçado na altura das mãos. */
+.frasco {
+  position: absolute;
+  inset-inline-start: 62%;
+  inset-block-start: 47%;
+  width: 27%;
+  aspect-ratio: 560 / 613;
+  transform-origin: 50% 80%;
+  pointer-events: none;
+}
+
+.frasco img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---------------------------------------------------------- animações por estado */
+
+.corpo[data-estado='andando'] .anima {
+  animation: gingar 0.52s ease-in-out infinite;
+}
+
+.corpo[data-turbo='true'][data-estado='andando'] .anima {
+  animation-duration: 0.22s;
+}
+
+.corpo[data-turbo='true'] .anima {
+  filter: drop-shadow(0 0.35rem 0.45rem rgb(0 0 0 / 45%)) drop-shadow(0 0 0.6rem rgb(201 255 61 / 75%));
+}
+
+.corpo[data-estado='parado'] .anima {
+  animation: respirar 3.2s ease-in-out infinite;
+}
+
+.corpo[data-estado='parado'] .frasco {
+  animation: balancar-frasco 3.2s ease-in-out infinite;
+}
+
+.corpo[data-estado='segurado'] .anima {
+  animation: espernear 0.34s ease-in-out infinite;
+}
+
+.corpo[data-estado='tonto'] .anima {
+  animation: cambalear 0.8s ease-in-out infinite;
+}
+
+.corpo[data-estado='dormindo'] .anima {
+  animation: roncar 2.6s ease-in-out infinite;
+}
+
+.corpo[data-estado='cocegas'] .anima {
+  animation: rir 0.12s linear infinite;
+}
+
+.corpo[data-estado='carinho'] .anima {
+  animation: amassar 0.5s ease-out 1;
+}
+
+.corpo[data-estado='bebendo'] .frasco {
+  animation: beber 1.5s ease-in-out 1 both;
+}
+
+.corpo[data-estado='bebendo'] .anima {
+  animation: inclinar-para-beber 1.5s ease-in-out 1 both;
+}
+
+.frasco[data-chegando='true'] {
+  animation: frasco-chega 0.85s cubic-bezier(0.3, 0.7, 0.4, 1.15) 1 both;
+}
+
+/* Estrelas da tontura, orbitando a cabeça. */
+.estrelas,
+.zzz {
+  position: absolute;
+  inset-block-start: 2%;
+  width: 0;
+  height: 0;
+  display: none;
+  pointer-events: none;
+}
+
+.corpo[data-direcao='direita'] .estrelas,
+.corpo[data-direcao='direita'] .zzz {
+  inset-inline-start: 82%;
+}
+
+.corpo[data-direcao='esquerda'] .estrelas,
+.corpo[data-direcao='esquerda'] .zzz {
+  inset-inline-start: 18%;
+}
+
+.corpo[data-estado='tonto'] .estrelas {
+  display: block;
+  animation: orbita 1.1s linear infinite;
+}
+
+.estrelas span {
+  position: absolute;
+  color: var(--color-glow);
+  font-size: 0.95rem;
+  line-height: 1;
+  text-shadow: 0 0 0.4rem rgb(201 255 61 / 70%);
+}
+
+.estrelas span:nth-child(1) {
+  transform: translate(-50%, -50%) translate(1.55rem, 0);
+}
+
+.estrelas span:nth-child(2) {
+  transform: translate(-50%, -50%) translate(-0.8rem, 0.45rem);
+}
+
+.estrelas span:nth-child(3) {
+  transform: translate(-50%, -50%) translate(-0.75rem, -0.5rem);
+}
+
+.corpo[data-estado='dormindo'] .zzz {
+  display: block;
+}
+
+.zzz span {
+  position: absolute;
+  color: var(--color-paper);
+  font: 700 0.85rem/1 var(--font-mono, monospace);
+  opacity: 0;
+  animation: zzz 2.4s ease-out infinite;
+}
+
+.zzz span:nth-child(2) {
+  animation-delay: 0.8s;
+}
+
+.zzz span:nth-child(3) {
+  animation-delay: 1.6s;
+  font-size: 1.1rem;
+}
+
+/* ---------------------------------------------------------------- efeitos soltos */
+
+.coracao,
+.brilho {
+  position: absolute;
+  color: var(--color-signal);
+  font-size: 1.35rem;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  text-shadow: 0 0 0.5rem rgb(201 255 61 / 55%);
+  animation: subir 1.3s ease-out both;
+  pointer-events: none;
+}
+
+.brilho {
+  font-size: 1rem;
+  color: var(--color-glow);
+}
+
+.caco,
+.pingo {
+  position: absolute;
+  pointer-events: none;
+  animation: estilhacar 1.1s cubic-bezier(0.2, 0.6, 0.4, 1) both;
+}
+
+.caco {
+  width: 0.7rem;
+  height: 0.55rem;
+  background: linear-gradient(135deg, rgb(220 245 255 / 85%), rgb(120 160 170 / 55%));
+  clip-path: polygon(0 20%, 70% 0, 100% 75%, 25% 100%);
+}
+
+.pingo {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-signal);
+  box-shadow: 0 0 0.35rem rgb(201 255 61 / 70%);
+}
+
+/* A poça de gosma que sobra no chão, e some devagar. */
+.poca {
+  position: absolute;
+  width: 6.5rem;
+  height: 1rem;
+  transform: translate(-50%, -100%);
+  border-radius: 48% 52% 45% 55% / 70% 65% 35% 30%;
+  background:
+    radial-gradient(ellipse at 35% 35%, rgb(255 255 255 / 45%) 0 8%, transparent 12%),
+    radial-gradient(ellipse at 50% 60%, #d8ff5c 0%, var(--color-signal) 45%, #6f9d10 100%);
+  box-shadow: 0 0 0.9rem rgb(201 255 61 / 35%);
+  animation: poca 7s ease-out both;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------- keyframes */
+
+@keyframes gingar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-5%) rotate(3deg);
+  }
+}
+
+@keyframes respirar {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.012, 0.985);
+  }
+}
+
+@keyframes balancar-frasco {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes espernear {
+  0%,
+  100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  50% {
+    transform: rotate(3deg) translateY(2%);
+  }
+}
+
+@keyframes cambalear {
+  0%,
+  100% {
+    transform: rotate(-6deg) translateX(-2%);
+  }
+  50% {
+    transform: rotate(6deg) translateX(2%);
+  }
+}
+
+@keyframes roncar {
+  0%,
+  100% {
+    transform: scale(1, 1) translateY(2%);
+  }
+  50% {
+    transform: scale(1.03, 0.96) translateY(2%);
+  }
+}
+
+@keyframes rir {
+  0% {
+    transform: translateX(-3%) rotate(-2deg);
+  }
+  50% {
+    transform: translateX(3%) rotate(2deg);
+  }
+  100% {
+    transform: translateX(-3%) rotate(-2deg);
+  }
+}
+
+@keyframes amassar {
+  0% {
+    transform: scale(1.08, 0.9);
+  }
+  45% {
+    transform: scale(0.95, 1.06);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes inclinar-para-beber {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  35%,
+  70% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes beber {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  35%,
+  70% {
+    transform: translate(-18%, -118%) rotate(-128deg);
+  }
+}
+
+@keyframes frasco-chega {
+  0% {
+    opacity: 0;
+    transform: translateY(-420%) rotate(-25deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
+@keyframes orbita {
+  from {
+    transform: rotate(0) scaleY(0.45);
+  }
+  to {
+    transform: rotate(360deg) scaleY(0.45);
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(1.1rem, -2.2rem) scale(1.1);
+  }
+}
+
+@keyframes subir {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx, 0px) * 0.4), -110%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), -320%) scale(0.9);
+  }
+}
+
+@keyframes estilhacar {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0);
+  }
+  45% {
+    transform: translate(calc(-50% + var(--dx) * 0.6), calc(-50% + var(--dy))) rotate(calc(var(--giro) * 0.5));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + 1.6rem)) rotate(var(--giro));
+  }
+}
+
+@keyframes poca {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -100%) scale(0.2, 0.5);
+  }
+  8% {
+    opacity: 0.95;
+    transform: translate(-50%, -100%) scale(1.05, 1);
+  }
+  70% {
+    opacity: 0.85;
+    transform: translate(-50%, -100%) scale(1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -100%) scale(0.85, 0.8);
+  }
+}
+
+/* ------------------------------------------- movimento reduzido ou desligado: parado */
+
+.camada[data-movimento='false'] .corpo {
+  cursor: pointer;
+}
+
+.camada[data-movimento='false'] *,
+.camada[data-movimento='false'] .corpo * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.camada[data-movimento='false'] .coracao {
+  transform: translate(-50%, -150%);
+}

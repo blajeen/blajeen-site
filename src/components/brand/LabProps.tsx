@@ -3,27 +3,22 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { useMotion } from '@/components/motion/MotionProvider';
-import { usePiscada } from '@/components/motion/usePiscada';
 import styles from './LabProps.module.css';
 
-const MASCOTE = { largura: 801, altura: 900 };
 const FRASCO = { largura: 560, altura: 613 };
 const DURACAO_DA_GOSMA = 5000;
 
 /**
  * Adereços fixos do laboratório.
  *
- * O mascote continua sendo apenas ambientação. O frasco, por outro lado, é um pequeno segredo
- * interativo da marca: ao ser acionado, rompe, cobre a tela e depois puxa a gosma de volta.
+ * O frasco é um pequeno segredo interativo da marca: ao ser acionado, rompe, cobre a tela e depois
+ * puxa a gosma de volta. O dinorobô deixou de ser um adesivo parado no canto e virou o mascote vivo
+ * de `mascote/MascoteVivo.tsx`, que passeia pelo pé da tela carregando o próprio frasco.
  */
 export function LabProps() {
   const { ativo } = useMotion();
-  const [carregadas, setCarregadas] = useState(0);
   const [explodindo, setExplodindo] = useState(false);
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const fechado = usePiscada(ativo, { pronto: carregadas >= 2 });
-
-  const registrarCarga = () => setCarregadas((total) => total + 1);
 
   const explodir = () => {
     if (explodindo) return;
@@ -44,35 +39,6 @@ export function LabProps() {
 
   return (
     <>
-      <div className={styles.camada} aria-hidden="true">
-        <div className={styles.mascote} data-adereco="mascote">
-          <Image
-            src="/brand/dinorobo-olhos-abertos.png"
-            alt=""
-            width={MASCOTE.largura}
-            height={MASCOTE.altura}
-            sizes="(min-width: 64rem) 176px, 88px"
-            loading="lazy"
-            fetchPriority="low"
-            onLoad={registrarCarga}
-            className={styles.pose}
-            data-visivel={!fechado}
-          />
-          <Image
-            src="/brand/dinorobo-olhos-fechados.png"
-            alt=""
-            width={MASCOTE.largura}
-            height={MASCOTE.altura}
-            sizes="(min-width: 64rem) 176px, 88px"
-            loading="lazy"
-            fetchPriority="low"
-            onLoad={registrarCarga}
-            className={styles.pose}
-            data-visivel={fechado}
-          />
-        </div>
-      </div>
-
       <button
         type="button"
         className={styles.frasco}

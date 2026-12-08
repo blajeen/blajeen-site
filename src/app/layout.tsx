@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { LabProps } from '@/components/brand/LabProps';
+import { MascoteVivo } from '@/components/brand/mascote/MascoteVivo';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { BootSequence } from '@/components/motion/BootSequence';
@@ -111,6 +112,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <SiteFooter />
+          <MascoteVivo />
         </MotionProvider>
 
         <script

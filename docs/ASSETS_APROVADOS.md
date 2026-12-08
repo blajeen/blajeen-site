@@ -137,15 +137,24 @@ caixa de 801 × 900, alinhadas pelo pé. As saídas são `public/brand/dinorobo-
 `public/brand/dinorobo-olhos-fechados.png`. Reprocessar é sempre a partir de `Icones/`, nunca das
 saídas.
 
-Uso no site, via `src/components/brand/LabMascot.tsx`:
+Uso no site, via `src/components/brand/mascote/MascoteVivo.tsx` (desde 08/12/2026, a pedido do
+titular, no lugar do adesivo parado no canto):
 
-- alterna as duas poses no ritmo da marca viva, para parecer vivo e piscando;
-- fica no canto de seções com texto, atrás do conteúdo, com opacidade baixa e leve dessaturação —
-  ele pertence à paleta mineral, não é adesivo colorido sobre a composição;
-- os cantos alternam entre as páginas; nos cantos direitos ele é espelhado para encarar o texto;
-- é decorativo: `aria-hidden`, sem texto alternativo, sem ponteiro e sem informação exclusiva;
-- estático e de olhos abertos com `prefers-reduced-motion` ou `MOTION: OFF`;
-- oculto abaixo de 640 px, onde não há canto livre fora da coluna de leitura;
+- é um mascote vivo que passeia pelo pé da tela carregando o frasco `vial-mechanical.png` nas mãos;
+- a íris é redesenhada em SVG sobre o olho da arte (centro em 717 × 152 na caixa de 801 × 900),
+  para a pupila acompanhar o cursor; a arte em si não muda;
+- dez interações: passeio sozinho; olho que segue o cursor; clique = carinho (pulinho e coração);
+  quatro ou mais cliques = cócegas; arrastar segurando; arremessar com quique nas bordas; queda de
+  mais de ~16 cm deixa ele tonto (olho em espiral e estrelas) e quebra o frasco em cacos e poça de
+  gosma, e um frasco novo chega do alto depois; dois cliques = bebe a gosma e fica turbinado;
+  soneca após 25 s sem interação (pose de olhos fechados e "z"); susto com rolagem rápida;
+- é um botão com nome acessível e instruções para leitor de tela; teclado: Enter faz carinho, B
+  bebe, setas andam; a física fica em `mascote/fisica.ts`, coberta por testes;
+- a camada (z 44) não captura ponteiro: só o corpo dele aceita clique; fica abaixo do frasco fixo,
+  do header e da gaveta, e o passeio evita o canto onde mora o frasco fixo;
+- parado, de olhos abertos e sem animação com `prefers-reduced-motion` ou `MOVIMENTO: DESLIGADO`;
+  aí só o carinho responde;
+- oculto abaixo de 640 px, onde não há borda livre fora da coluna de leitura;
 - nunca sobre banner, título de jogo ou assinatura Blajeen Labs.
 
 ## Assinatura Blajeen Labs

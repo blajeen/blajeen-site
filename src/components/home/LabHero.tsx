@@ -147,7 +147,8 @@ export function LabHero() {
               <div ref={host} className="hx-scene" />
               {!requested && !failed && <button className="hx-button hx-activate" onClick={() => setRequested(true)}>Explorar em 3D ↗</button>}
               {requested && !ready && !failed && <span className="hx-loading" role="status">Abrindo a bancada 3D…</span>}
-              <span className="hx-scene-hint">Arraste para girar · escolha uma estação ↓</span>
+              {/* Antes de a cena abrir não há o que girar: no celular só o pôster aparece. */}
+              {requested && !failed && <span className="hx-scene-hint">Arraste para girar · escolha uma estação ↓</span>}
             </div>
             <div
               className="hx-stations"

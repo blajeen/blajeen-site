@@ -9,18 +9,20 @@
   position: fixed;
   inset: 0;
   z-index: 44;
-  display: none;
   pointer-events: none;
   overflow: hidden;
   contain: strict;
 
-  --mascote-largura: clamp(5.25rem, 7.2vw, 7.25rem);
+  /*
+   * No celular ele passeia menor, para não tampar a leitura no pé da tela; a partir de 640 px volta
+   * ao tamanho de antes.
+   */
+  --mascote-largura: 3.5rem;
 }
 
-/* Mesmo limite do mascote antigo: abaixo de 640 px não sobra borda livre fora da leitura. */
 @media (min-width: 40rem) {
   .camada {
-    display: block;
+    --mascote-largura: clamp(5.25rem, 7.2vw, 7.25rem);
   }
 }
 
@@ -356,6 +358,52 @@
 
 .mancha[data-superficie='chao'] .escorrido {
   display: none;
+}
+
+/* No celular o mascote é menor; a gosma, os cacos e as estrelas acompanham a escala dele. */
+@media (max-width: 39.99rem) {
+  .mancha[data-superficie='chao'] {
+    width: 4.25rem;
+    height: 0.7rem;
+  }
+
+  .mancha[data-superficie='esquerda'],
+  .mancha[data-superficie='direita'] {
+    width: 1.75rem;
+    height: 3.1rem;
+  }
+
+  .mancha[data-superficie='teto'] {
+    width: 3.75rem;
+    height: 1.1rem;
+  }
+
+  .escorrido {
+    width: 0.35rem;
+    height: 2.2rem;
+  }
+
+  .escorrido:nth-child(2) {
+    height: 3rem;
+  }
+
+  .escorrido:nth-child(3) {
+    height: 1.5rem;
+  }
+
+  .caco {
+    width: 0.5rem;
+    height: 0.4rem;
+  }
+
+  .estrelas span,
+  .brilho {
+    font-size: 0.75rem;
+  }
+
+  .coracao {
+    font-size: 1.05rem;
+  }
 }
 
 /* --------------------------------------------------------------------- keyframes */

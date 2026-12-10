@@ -6,7 +6,6 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
@@ -69,13 +68,12 @@ function medirTeto(): number {
   return (fixo === 'fixed' || fixo === 'sticky') && caixa.top <= 1 ? Math.max(0, caixa.bottom) : 0;
 }
 
-const CONSULTA_TELA = '(min-width: 40rem)';
-function assinarTela(aoMudar: () => void) {
-  const consulta = window.matchMedia(CONSULTA_TELA);
-  consulta.addEventListener('change', aoMudar);
-  return () => consulta.removeEventListener('change', aoMudar);
-}
-const telaComporta = () => window.matchMedia(CONSULTA_TELA).matches;
+/**
+ * Rolagem que assusta: px por ms. No toque, o arrasto do dedo e o "fling" são bem mais rápidos que a
+ * roda do mouse, e o mesmo limite faria ele pular a cada rolada comum.
+ */
+const SUSTO_MOUSE = 2.2;
+const SUSTO_TOQUE = 4.5;
 
 const MENSAGENS: Partial<Record<Estado, string>> = {
   tonto: 'O dinorobô caiu e ficou tonto.',
@@ -100,7 +98,6 @@ const MENSAGENS: Partial<Record<Estado, string>> = {
  */
 export function MascoteVivo() {
   const { ativo } = useMotion();
-  const comporta = useSyncExternalStore(assinarTela, telaComporta, () => false);
 
   const corpoRef = useRef<HTMLButtonElement>(null);
   const giroRef = useRef<HTMLDivElement>(null);
@@ -269,7 +266,6 @@ export function MascoteVivo() {
   // ------------------------------------------------------------- nascimento e laço
 
   useEffect(() => {
-    if (!comporta) return;
     const mundo = medir();
     if (!mundo) return;
     const agora = performance.now();
@@ -388,16 +384,17 @@ export function MascoteVivo() {
       window.removeEventListener('resize', aoRedimensionar);
       document.removeEventListener('visibilitychange', aoVisibilidade);
     };
-  }, [ativo, comporta, desenhar, depois, medir, pontoDaCabeca, quebrarFrasco, sincronizar]);
+  }, [ativo, desenhar, depois, medir, pontoDaCabeca, quebrarFrasco, sincronizar]);
 
   // ------------------------------------------- cursor, soneca e susto com a rolagem
 
   useEffect(() => {
-    if (!comporta || !ativo) return;
+    if (!ativo) return;
 
     let ultimaRolagem = window.scrollY;
     let ultimoInstante = performance.now();
     let ultimoSusto = 0;
+    const limiteDeSusto = window.matchMedia('(pointer: coarse)').matches ? SUSTO_TOQUE : SUSTO_MOUSE;
 
     const aoMover = (evento: globalThis.PointerEvent) => {
       ponteiroRef.current = { x: evento.clientX, y: evento.clientY };
@@ -423,8 +420,8 @@ export function MascoteVivo() {
       atividadeRef.current = agora;
       const m = mascoteRef.current;
       if (!m) return;
-      // Rolagem de verdade rápida (mais de ~2,2 px/ms), no máximo um susto a cada 1,5 s.
-      if (delta / intervalo > 2.2 && agora - ultimoSusto > 1500) {
+      // Rolagem de verdade rápida, no máximo um susto a cada 1,5 s.
+      if (delta / intervalo > limiteDeSusto && agora - ultimoSusto > 1500) {
         if (m.estado === 'dormindo') acordar(m, agora);
         else if (!assustar(m, agora)) return;
         ultimoSusto = agora;
@@ -445,7 +442,7 @@ export function MascoteVivo() {
       window.removeEventListener('scroll', aoRolar);
       window.removeEventListener('keydown', aoTeclar);
     };
-  }, [ativo, comporta, depois, pontoDaCabeca, soltarCoracoes]);
+  }, [ativo, depois, pontoDaCabeca, soltarCoracoes]);
 
   useEffect(() => {
     const temporizadores = temporizadoresRef.current;

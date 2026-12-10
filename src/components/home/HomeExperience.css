@@ -1286,3 +1286,155 @@
 .hx-product.phone .hx-client-review-grid{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding-bottom:8px}
 .hx-product.phone .hx-client-review-grid article{flex:0 0 84%;scroll-snap-align:start}
 @media(max-width:600px){.hx-client-review-grid{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding-bottom:8px}.hx-client-review-grid article{flex:0 0 84%;scroll-snap-align:start}}
+
+/*
+ * Encaixe no celular.
+ *
+ * O hero passava de 1400 px: o vídeo vertical ficava sozinho embaixo da bancada, com uma faixa
+ * vazia dos lados. Aqui ele vai ao lado do texto da estação, e os três trabalhos viram uma faixa
+ * que desliza para o lado em vez de três telas inteiras de rolagem. Nenhum texto abaixo de 9 px.
+ */
+@media (max-width: 600px) {
+  .hx-hero {
+    gap: 28px;
+    padding-bottom: 28px;
+  }
+  .hx-links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .hx-links > .hx-button {
+    justify-content: space-between;
+  }
+  .hx-links > a:not(.hx-button) {
+    align-self: flex-start;
+  }
+  .hx-footnote {
+    margin-top: 24px;
+    font-size: 9px;
+  }
+  .hx-kicker {
+    font-size: 9px;
+  }
+
+  /* Bancada, estações e, embaixo, o texto da estação ao lado do vídeo. */
+  .hx-lab-layout {
+    grid-template-columns: minmax(0, 1fr) 116px;
+    grid-template-areas:
+      "cena cena"
+      "estacoes estacoes"
+      "texto video";
+    column-gap: 16px;
+    row-gap: 0;
+    align-items: center;
+  }
+  .hx-lab-scene-column {
+    display: contents;
+  }
+  .hx-scene-wrap {
+    grid-area: cena;
+  }
+  .hx-stations {
+    grid-area: estacoes;
+  }
+  .hx-station-copy {
+    grid-area: texto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 0;
+    padding: 16px 0;
+    font-size: 12px;
+  }
+  .hx-station-copy a {
+    max-width: none;
+  }
+  .hx-intro-video {
+    grid-area: video;
+    width: 116px;
+    margin: 16px 0;
+    padding: 4px;
+    justify-self: end;
+  }
+
+  .hx-ribbon {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 16px 12px;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .hx-ribbon span::before {
+    display: block;
+    margin: 0 0 4px;
+  }
+
+  .hx-section {
+    padding-block: 48px;
+  }
+
+  /* 03 e 04 na mesma linha: o rótulo do campo sai da vista (a legenda já diz o que é) e a caixa
+     de seleção ganha a altura do campo, para os dois ficarem alinhados. */
+  .hx-brand-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .hx-toggle {
+    min-height: 44px;
+  }
+
+  /* Trabalhos: faixa lateral com o próximo cartão aparecendo na borda. */
+  .hx-work-grid {
+    --hx-respiro: 24px;
+    display: flex;
+    gap: 14px;
+    margin-inline: calc(-1 * var(--hx-respiro));
+    padding: 0 var(--hx-respiro) 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--hx-respiro);
+    scrollbar-width: none;
+  }
+  .hx-work-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .hx-work-card {
+    flex: 0 0 86%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    scroll-snap-align: start;
+    align-content: start;
+  }
+  .hx-work-card h3 {
+    font-size: 22px;
+  }
+
+  .hx-final {
+    margin-bottom: 40px;
+    padding-block: 32px;
+  }
+  .hx-directory {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+    padding: 0 16px 48px;
+  }
+  .hx-directory a {
+    padding: 14px 4px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 480px) {
+  .hx-work-grid {
+    --hx-respiro: 16px;
+  }
+}

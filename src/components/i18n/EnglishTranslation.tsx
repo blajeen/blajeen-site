@@ -40,6 +40,20 @@ function translate(value: string, context: Element | null = null): string | null
   if (key.toLocaleLowerCase('pt-BR') === 'e os' && context?.closest('[data-i18n-context="commerce-privacy"]')) return 'and the';
   if (key.toLocaleLowerCase('pt-BR') === 'entrada' && context?.closest('[data-i18n-context="payment"]')) return 'Down payment';
 
+  // Vitrine da home: a contagem e as lojas vêm dos projetos, então o texto muda com eles.
+  const published = /^(\d+) APPS E JOGOS PUBLICADOS$/.exec(key);
+  if (published) return `${published[1]} APPS AND GAMES PUBLISHED`;
+  const inProduction = /^(\d+) JOGOS? EM PRODUÇÃO$/.exec(key);
+  if (inProduction) return `${inProduction[1]} ${inProduction[1] === '1' ? 'GAME' : 'GAMES'} IN PRODUCTION`;
+  const stores = /^(NA|Disponíveis na) (.+?)(\.?)$/.exec(key);
+  if (stores && /APP STORE|GOOGLE PLAY/i.test(stores[2]!)) {
+    const upper = stores[1] === 'NA';
+    const names = stores[2]!.replace(/ e /i, upper ? ' AND ' : ' and ');
+    // "the App Store", mas só "Google Play".
+    const article = /^APP STORE/i.test(names) ? (upper ? 'THE ' : 'the ') : '';
+    return upper ? `ON ${article}${names}` : `Available on ${article}${names}.`;
+  }
+
   const sampleCart = /^SUA SACOLA \((\d+)\)$/i.exec(key);
   if (sampleCart) return `YOUR BAG (${sampleCart[1]})`;
 

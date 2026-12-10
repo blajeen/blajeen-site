@@ -108,7 +108,7 @@ export function LabHero() {
           podemos <em>criar.</em>
         </h1>
         <p>
-          Sites, aplicativos, sistemas e mundos inteiros.
+          Publicamos nossos próprios apps e jogos e criamos sites e sistemas sob medida.
           <br />
           Entre no laboratório. Aqui, você pode experimentar.
         </p>
@@ -116,15 +116,12 @@ export function LabHero() {
           <a className="hx-button" href="#configurador">
             Experimente uma ideia <span>↗</span>
           </a>
-          <a href="/crie-seu-projeto">Vamos criar seu projeto →</a>
+          <a href="#nas-lojas">Ver apps e jogos ↓</a>
         </div>
-        <span className="hx-footnote">
-          DESIGN COM IDENTIDADE. ENGENHARIA EM CADA DETALHE.
-        </span>
       </div>
       <div className="hx-lab">
         <div className="hx-lab-meta">
-          <span>LAB / 001</span>
+          <span>00 / LABORATÓRIO</span>
           <span>
             {ready
               ? "CENA 3D INTERATIVA"
@@ -184,6 +181,7 @@ export function LabHero() {
               <source src="/videos/blajeen-studio-intro.mp4" type="video/mp4" />
               Seu navegador não consegue reproduzir este vídeo.
             </video>
+            <p className="hx-video-legenda">Apresentação do estúdio · 39 s</p>
           </div>
         </div>
       </div>

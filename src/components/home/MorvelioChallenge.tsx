@@ -166,7 +166,7 @@ export function MorvelioChallenge() {
       aria-labelledby="challenge-title"
     >
       <div>
-        <p className="hx-kicker">03 / DO LIVRO PARA O SEU CONTROLE</p>
+        <p className="hx-kicker">04 / DO LIVRO PARA O SEU CONTROLE</p>
         <h2 id="challenge-title">
           Algumas ideias
           <br />

@@ -85,7 +85,6 @@ export const trabalhosHome = {
 
 export const rodapeCopy = {
   linha: 'Produtos digitais, jogos e soluções personalizadas para ideias, negócios e pessoas.',
-  base: 'TODOS OS SISTEMAS NORMAIS',
 } as const;
 
 export const metadados = {

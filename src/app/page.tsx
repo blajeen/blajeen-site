@@ -1,13 +1,17 @@
 import { ScreenshotFrame } from "@/components/projects/ScreenshotFrame";
+import Image from "next/image";
 import Link from "next/link";
 import { LabHero } from "@/components/home/LabHero";
 import { ProductConfigurator } from "@/components/home/ProductConfigurator";
 import { MorvelioChallenge } from "@/components/home/MorvelioChallenge";
 import { trabalhos } from "@/content/portfolio";
+import { juntarLojas, vitrine } from "@/content/vitrine";
 import "@/components/home/HomeExperience.css";
 
 export const revalidate = 3600;
 export default function Home() {
+  const { nasLojas, emProducao, lojasEmComum } = vitrine();
+  const lojas = juntarLojas(lojasEmComum);
   return (
     <div className="hx">
       <LabHero />
@@ -18,11 +22,84 @@ export default function Home() {
           abaixo.
         </p>
       </noscript>
-      <div className="hx-ribbon" aria-label="O que criamos">
-        <span>EXPERIÊNCIAS DIGITAIS</span>
-        <span>PRODUTOS SOB MEDIDA</span>
-        <span>UNIVERSOS JOGÁVEIS</span>
-      </div>
+      {/* Fatos que a pessoa pode conferir nas lojas, contados a partir dos próprios projetos. */}
+      <ul className="hx-ribbon" aria-label="O estúdio em números">
+        <li>{`${nasLojas.length} APPS E JOGOS PUBLICADOS`}</li>
+        {lojas ? <li>{`NA ${lojas.toUpperCase()}`}</li> : null}
+        {emProducao.length > 0 ? (
+          <li>
+            {`${emProducao.length} ${emProducao.length === 1 ? "JOGO" : "JOGOS"} EM PRODUÇÃO`}
+          </li>
+        ) : null}
+      </ul>
+      <section
+        id="nas-lojas"
+        className="hx-section hx-shelf"
+        aria-labelledby="home-shelf-title"
+      >
+        <div className="hx-section-heading">
+          <div>
+            <p className="hx-kicker">01 / FEITOS AQUI. JÁ NAS LOJAS.</p>
+            <h2 id="home-shelf-title">
+              Apps e jogos
+              <br />
+              <em>do próprio estúdio.</em>
+            </h2>
+          </div>
+          <p>
+            Criados, publicados e mantidos pela Blajeen Labs.
+            {lojas ? (
+              <>
+                <br />
+                {`Disponíveis na ${lojas}.`}
+              </>
+            ) : null}
+          </p>
+        </div>
+        <ul className="hx-shelf-grid">
+          {nasLojas.map((item) => (
+            <li key={item.id}>
+              <Link href={item.href} className="hx-shelf-card">
+                <Image
+                  src={item.icone.src}
+                  alt=""
+                  width={72}
+                  height={72}
+                  sizes="72px"
+                />
+                <span>
+                  <strong>{item.nome}</strong>
+                  <small>{item.categoria}</small>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {emProducao.length > 0 ? (
+          <div className="hx-shelf-next">
+            <p className="hx-kicker">EM PRODUÇÃO</p>
+            <ul>
+              {emProducao.map((item) => (
+                <li key={item.id}>
+                  <Link href={item.href} className="hx-shelf-card is-next">
+                    <Image
+                      src={item.icone.src}
+                      alt=""
+                      width={48}
+                      height={48}
+                      sizes="48px"
+                    />
+                    <span>
+                      <strong>{item.nome}</strong>
+                      <small>EM BREVE</small>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </section>
       <ProductConfigurator />
       <section
         id="trabalhos"
@@ -32,7 +109,7 @@ export default function Home() {
         <div className="hx-section-heading">
           <div>
             <p className="hx-kicker">
-              02 / FORA DO LABORATÓRIO. NO MUNDO REAL.
+              03 / FORA DO LABORATÓRIO. NO MUNDO REAL.
             </p>
             <h2 id="home-work-title">
               Cada projeto,
@@ -91,12 +168,6 @@ export default function Home() {
           Vamos criar seu projeto ↗
         </Link>
       </section>
-      <nav className="hx-directory" aria-label="Continue explorando">
-        <Link href="/produtos">Produtos para usar</Link>
-        <Link href="/loja">Loja e software</Link>
-        <Link href="/about">Conheça o estúdio</Link>
-        <Link href="/contact">Contato</Link>
-      </nav>
     </div>
   );
 }

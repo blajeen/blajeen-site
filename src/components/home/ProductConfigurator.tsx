@@ -132,7 +132,7 @@ export function ProductConfigurator() {
     >
       <div className="hx-section-heading">
         <div>
-          <p className="hx-kicker">01 / DA IDEIA À INTERFACE</p>
+          <p className="hx-kicker">02 / DA IDEIA À INTERFACE</p>
           <h2 id="config-title">
             E se fosse
             <br />
@@ -382,7 +382,11 @@ export function ProductConfigurator() {
                 ? business === "servico"
                   ? `Reserva demonstrativa: ${b.items[cart.findIndex((n) => n > 0)]}, às ${slot}. Nenhum agendamento real foi feito.`
                   : `Pedido demonstrativo: ${count} ${count === 1 ? "item" : "itens"}, R$ ${total.toFixed(2).replace(".", ",")}. Nenhuma compra ou cobrança foi realizada.`
-                : "Demonstração fictícia · sem cadastro, pagamento ou envio de dados."}
+                : count === 0
+                  ? business === "servico"
+                    ? "Escolha um serviço acima para simular a reserva. Demonstração fictícia, sem cadastro nem envio de dados."
+                    : "Adicione um item acima para simular o pedido. Demonstração fictícia, sem pagamento nem envio de dados."
+                  : "Demonstração fictícia · sem cadastro, pagamento ou envio de dados."}
             </p>
             </div>
             <div {...panel("destaques")}>

@@ -32,6 +32,7 @@ import {
   termosMorvelio,
 } from './morvelio';
 import { exclusaoMazelio, privacidadeMazelio, suporteMazelio, termosMazelio } from './mazelio';
+import { exclusaoMazeTower, privacidadeMazeTower, suporteMazeTower, termosMazeTower } from './mazetower';
 import { exclusaoSocialio, privacidadeSocialio, suporteSocialio, termosSocialio } from './socialio';
 import {
   exclusaoRevalio,
@@ -80,6 +81,10 @@ export {
   termosMazelio,
   suporteMazelio,
   exclusaoMazelio,
+  privacidadeMazeTower,
+  termosMazeTower,
+  suporteMazeTower,
+  exclusaoMazeTower,
   privacidadeSocialio,
   termosSocialio,
   suporteSocialio,
@@ -124,6 +129,10 @@ export const documentosLegais: readonly LegalDocument[] = [
   termosMazelio,
   suporteMazelio,
   exclusaoMazelio,
+  privacidadeMazeTower,
+  termosMazeTower,
+  suporteMazeTower,
+  exclusaoMazeTower,
   privacidadeSocialio,
   termosSocialio,
   suporteSocialio,

@@ -371,7 +371,7 @@ describe('documentos legais', () => {
   it('mantém a palavra "excluir" explícita no título de cada página de exclusão', () => {
     const exclusoes = documentosLegais.filter((documento) => documento.kind === 'exclusao');
     // Uma por produto: as lojas cobram a página de exclusão de cada aplicativo.
-    expect(exclusoes).toHaveLength(projetos.length + 1); // Ofertonauta também cria contas.
+    expect(exclusoes).toHaveLength(projetos.length + 2); // Inclui Ofertonauta e MazeTower.
     for (const documento of exclusoes) {
       expect(documento.titulo.toLowerCase()).toContain('excluir');
     }
@@ -455,6 +455,7 @@ describe('documentos legais', () => {
       Catelio: 'brg.ftw@gmail.com',
       Morvelio: 'brg.ftw@gmail.com',
       Mazelio: 'brg.ftw@gmail.com',
+      MazeTower: 'brg.ftw@gmail.com',
       Socialio: 'brg.ftw@gmail.com',
       'Erdavia Wars': 'brg.ftw@gmail.com',
       'Erdavia Royale': 'brg.ftw@gmail.com',

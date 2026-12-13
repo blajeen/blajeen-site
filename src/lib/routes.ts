@@ -80,6 +80,7 @@ export const ROTAS = {
   projetoCatelio: '/projects/catelio',
   projetoMorvelio: '/projects/morvelio',
   projetoMazelio: '/projects/mazelio',
+  projetoMazeTower: '/projects/mazetower',
   projetoSocialio: '/projects/socialio',
   projetoErdaviaWars: '/projects/erdavia-wars',
   projetoErdaviaRoyale: '/projects/erdavia-royale',
@@ -120,6 +121,10 @@ export const ROTAS = {
   mazelioTermos: '/mazelio/terms',
   mazelioSuporte: '/mazelio/support',
   mazelioExclusao: '/mazelio/delete-account',
+  mazeTowerPrivacidade: '/mazetower/privacy',
+  mazeTowerTermos: '/mazetower/terms',
+  mazeTowerSuporte: '/mazetower/support',
+  mazeTowerExclusao: '/mazetower/delete-account',
   socialioPrivacidade: '/socialio/privacy',
   socialioTermos: '/socialio/terms',
   socialioSuporte: '/socialio/support',
@@ -168,6 +173,10 @@ export const ROTAS_DE_LOJA: readonly Rota[] = [
   ROTAS.mazelioTermos,
   ROTAS.mazelioSuporte,
   ROTAS.mazelioExclusao,
+  ROTAS.mazeTowerPrivacidade,
+  ROTAS.mazeTowerTermos,
+  ROTAS.mazeTowerSuporte,
+  ROTAS.mazeTowerExclusao,
   ROTAS.socialioPrivacidade,
   ROTAS.socialioTermos,
   ROTAS.socialioSuporte,
@@ -229,6 +238,7 @@ export function prioridadeSitemap(rota: Rota): number {
     rota === ROTAS.projetoCatelio ||
     rota === ROTAS.projetoMorvelio ||
     rota === ROTAS.projetoMazelio ||
+    rota === ROTAS.projetoMazeTower ||
     rota === ROTAS.projetoSocialio ||
     rota === ROTAS.projetoErdaviaWars ||
     rota === ROTAS.projetoErdaviaRoyale

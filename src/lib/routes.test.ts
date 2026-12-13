@@ -28,7 +28,7 @@ describe('rotas públicas', () => {
     // Inclui clientes e novos produtos, sem as cinco rotas públicas do Dogolio e sem as três do
     // SaaS (catálogo, Espacelio e Doutelio), que viraram software à venda na loja, e com as
     // demonstrações do Torrelio e do Carrelio.
-    expect(TODAS_AS_ROTAS).toHaveLength(86);
+    expect(TODAS_AS_ROTAS).toHaveLength(91);
     expect(TODAS_AS_ROTAS).toContain('/produtos/extensoes');
     expect(TODAS_AS_ROTAS).toContain('/produtos/guardelio');
     expect(TODAS_AS_ROTAS).toContain('/loja');
@@ -63,6 +63,7 @@ describe('rotas públicas', () => {
     expect(TODAS_AS_ROTAS).toContain('/projects/catelio');
     expect(TODAS_AS_ROTAS).toContain('/projects/morvelio');
     expect(TODAS_AS_ROTAS).toContain('/projects/mazelio');
+    expect(TODAS_AS_ROTAS).toContain('/projects/mazetower');
     expect(TODAS_AS_ROTAS).toContain('/projects/socialio');
     expect(TODAS_AS_ROTAS).toContain('/projects/erdavia-wars');
     expect(TODAS_AS_ROTAS).toContain('/projects/erdavia-royale');
@@ -106,6 +107,10 @@ describe('rotas públicas', () => {
       '/mazelio/terms',
       '/mazelio/support',
       '/mazelio/delete-account',
+      '/mazetower/privacy',
+      '/mazetower/terms',
+      '/mazetower/support',
+      '/mazetower/delete-account',
       '/socialio/privacy',
       '/socialio/terms',
       '/socialio/support',

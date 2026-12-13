@@ -110,6 +110,13 @@ export const atalhosDeJogo = projetos.map((projeto) => ({
   href: rotasDoProjeto[projeto.id].pagina,
 }));
 
+const atalhoMazeTower = {
+  rotulo: 'MazeTower',
+  estado: 'Privacidade e suporte',
+  simbolo: 'torre',
+  href: ROTAS.projetoMazeTower,
+} as const;
+
 /**
  * Os produtos do estúdio no menu: cada um leva à sua própria página.
  *
@@ -155,7 +162,7 @@ export const submenus: Record<MenuId, Submenu> = {
     extras: [{ rotulo: 'Software à venda', descricao: 'Sistemas completos, com código, site e marca', href: `${ROTAS.loja}#software` }],
   },
   jogos: {
-    grupos: [{ titulo: null, todos: null, itens: atalhosDeJogo }],
+    grupos: [{ titulo: null, todos: null, itens: [...atalhosDeJogo, atalhoMazeTower] }],
     extras: [],
   },
 };
@@ -163,6 +170,7 @@ export const submenus: Record<MenuId, Submenu> = {
 export type AtalhoDeMenu =
   | (typeof atalhosDeAplicativo)[number]
   | (typeof atalhosDeJogo)[number]
+  | typeof atalhoMazeTower
   | (typeof atalhosDeProduto)[number]
   | (typeof atalhosDeExtensao)[number]
   | (typeof atalhosDeDemonstracao)[number];
@@ -195,6 +203,7 @@ export const rodape = {
     { rotulo: 'Catelio', href: ROTAS.projetoCatelio },
     { rotulo: 'Morvelio', href: ROTAS.projetoMorvelio },
     { rotulo: 'Mazelio', href: ROTAS.projetoMazelio },
+    { rotulo: atalhoMazeTower.rotulo, href: atalhoMazeTower.href },
     { rotulo: 'Socialio', href: ROTAS.projetoSocialio },
     { rotulo: 'Erdavia Wars', href: ROTAS.projetoErdaviaWars },
     { rotulo: 'Erdavia Royale', href: ROTAS.projetoErdaviaRoyale },
@@ -235,6 +244,7 @@ export const rodape = {
       { rotulo: 'Catelio', href: ROTAS.catelioExclusao },
       { rotulo: 'Morvelio', href: ROTAS.morvelioExclusao },
       { rotulo: 'Mazelio', href: ROTAS.mazelioExclusao },
+      { rotulo: atalhoMazeTower.rotulo, href: ROTAS.mazeTowerExclusao },
       { rotulo: 'Socialio', href: ROTAS.socialioExclusao },
       { rotulo: 'Erdavia Wars', href: ROTAS.erdaviaWarsExclusao },
       { rotulo: 'Erdavia Royale', href: ROTAS.erdaviaRoyaleExclusao },

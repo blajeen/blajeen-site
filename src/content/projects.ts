@@ -432,14 +432,14 @@ export const erdaviaWars: Project = {
   id: 'erdavia-wars',
   nome: 'Erdavia Wars',
   indice: 'EXPERIMENTO 08',
-  estado: 'EM FORMAÇÃO',
+  estado: 'ATIVO',
   categoria: 'JOGO DE ESTRATÉGIA EM TEMPO REAL',
-  status: 'EM BREVE',
+  status: 'DISPONÍVEL',
   frase: 'Monte seu baralho e defenda as torres de Velidor.',
   descricao:
     'Um jogo de cartas e torres para celular, ambientado em Erdávia. Em duelos de três minutos, escolha quando enviar suas tropas, lançar feitiços e atacar a torre do Rei.',
   cta: 'CONHECER ERDAVIA WARS',
-  notaCurta: 'Em breve. O jogo está em desenvolvimento.',
+  notaCurta: 'Consulte a disponibilidade na sua loja.',
   eyebrow: 'EXPERIMENTO 08 / ESTRATÉGIA EM TEMPO REAL',
   subtitulo: 'Monte seu baralho e defenda as torres de Velidor.',
   introducao:
@@ -453,7 +453,7 @@ export const erdaviaWars: Project = {
     { titulo: 'Baralho de oito cartas', texto: 'Combine aventureiros, criaturas, construções e feitiços. Quatro cartas ficam na mão durante a partida.' },
     { titulo: 'Estrada Real', texto: 'Ganhe troféus e avance por lugares de Erdávia, de O Pouso ao Vale do Sorne e às Escoras.' },
   ],
-  aviso: 'Erdavia Wars está em desenvolvimento. As artes apresentam o jogo em produção, e a data de lançamento será anunciada mais adiante.',
+  aviso: 'A disponibilidade pode variar conforme o país e o dispositivo. Consulte a ficha do jogo na sua loja.',
   banner: {
     src: '/projects/erdavia-wars/erdavia-wars-banner.webp',
     alt: 'O título Erdavia Wars em ouro diante de um vale noturno com um rio, pontes e um castelo.',
@@ -464,23 +464,26 @@ export const erdaviaWars: Project = {
   galeria: [],
   galeriaBloqueador: 'capturasErdaviaWars',
   plataformas: [],
-  disponibilidade: [],
-  ogDescricao: 'Cartas, torres e duelos de três minutos no universo de Erdávia. Em breve.',
-  metaTitulo: 'Erdavia Wars — Em breve | Blajeen Labs',
-  metaDescricao: 'Conheça Erdavia Wars, o jogo de estratégia em tempo real da Blajeen Labs com cartas, torres e a Estrada Real. Em breve.',
+  disponibilidade: [
+    { loja: 'appStore', nome: 'App Store', estado: 'disponivel', url: 'https://apps.apple.com/br/app/erdavia-wars/id6840126782' },
+    { loja: 'googlePlay', nome: 'Google Play', estado: 'disponivel', url: 'https://play.google.com/store/apps/details?id=br.com.erdaviawars' },
+  ],
+  ogDescricao: 'Cartas, torres e duelos de três minutos no universo de Erdávia.',
+  metaTitulo: 'Erdavia Wars | Blajeen Labs',
+  metaDescricao: 'Conheça Erdavia Wars, o jogo de estratégia em tempo real da Blajeen Labs com cartas, torres e a Estrada Real.',
 };
 
 export const erdaviaRoyale: Project = {
   id: 'erdavia-royale',
   nome: 'Erdavia Royale',
   indice: 'EXPERIMENTO 09',
-  estado: 'EM FORMAÇÃO',
+  estado: 'ATIVO',
   categoria: 'BATALHA REAL DE FANTASIA',
-  status: 'EM BREVE',
+  status: 'DISPONÍVEL',
   frase: 'Oito heróis na névoa. Só um fica de pé.',
   descricao: 'Uma batalha real de fantasia sombria ambientada em Erdávia. Enfrente sete rivais em partidas rápidas e sobreviva à névoa que fecha sobre a arena.',
   cta: 'CONHECER ERDAVIA ROYALE',
-  notaCurta: 'Em breve. O jogo está em desenvolvimento.',
+  notaCurta: 'Consulte a disponibilidade na sua loja.',
   eyebrow: 'EXPERIMENTO 09 / BATALHA REAL DE FANTASIA',
   subtitulo: 'Oito heróis na névoa. Só um fica de pé.',
   introducao: 'Entre na Névoa de Erdávia. Quebre relíquias, recolha brasas e guarde o super para o momento em que a arena ficar pequena demais para todos.',
@@ -489,9 +492,9 @@ export const erdaviaRoyale: Project = {
   pilares: [
     { titulo: 'Partidas de poucos minutos', texto: 'Dispute espaço e recursos enquanto a névoa fecha sobre a arena.' },
     { titulo: 'Heróis de Erdávia', texto: 'Descubra aventureiros e chefes lendários, cada um com ataque básico e super próprios.' },
-    { titulo: 'Trilha de troféus', texto: 'Ganhe troféus, cumpra missões e avance no passe da temporada.' },
+    { titulo: 'Trilha de troféus', texto: 'Ganhe troféus e desbloqueie aventureiros ao avançar na temporada.' },
   ],
-  aviso: 'Erdavia Royale está em desenvolvimento. A captura mostra uma versão de teste.',
+  aviso: 'A disponibilidade pode variar conforme o país e o dispositivo. Consulte a ficha do jogo na sua loja.',
   banner: {
     src: '/projects/erdavia-royale/erdavia-royale-banner.webp',
     alt: 'Uma partida de Erdavia Royale com uma torre de cerco na arena.',
@@ -502,10 +505,13 @@ export const erdaviaRoyale: Project = {
   galeria: [],
   galeriaBloqueador: 'capturasErdaviaRoyale',
   plataformas: [],
-  disponibilidade: [],
-  ogDescricao: 'Oito heróis na névoa, partidas rápidas e arenas de fantasia sombria. Em breve.',
-  metaTitulo: 'Erdavia Royale — Em breve | Blajeen Labs',
-  metaDescricao: 'Conheça Erdavia Royale, o jogo de batalha real de fantasia sombria da Blajeen Labs. Em breve.',
+  disponibilidade: [
+    { loja: 'appStore', nome: 'App Store', estado: 'disponivel', url: 'https://apps.apple.com/br/app/erdavia-royale/id6842131711' },
+    { loja: 'googlePlay', nome: 'Google Play', estado: 'disponivel', url: 'https://play.google.com/store/apps/details?id=br.com.erdaviaroyale' },
+  ],
+  ogDescricao: 'Oito heróis na névoa, partidas rápidas e arenas de fantasia sombria.',
+  metaTitulo: 'Erdavia Royale | Blajeen Labs',
+  metaDescricao: 'Conheça Erdavia Royale, o jogo de batalha real de fantasia sombria da Blajeen Labs.',
 };
 
 export const projetos: readonly Project[] = [revalio, docalio, gramelio, catelio, morvelio, mazelio, socialio, erdaviaWars, erdaviaRoyale];

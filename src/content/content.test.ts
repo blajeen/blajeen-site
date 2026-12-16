@@ -19,6 +19,7 @@ import { produtos, vivelio } from './produtos';
 import { contato, sobre } from './pages';
 import { catelio, docalio, gramelio, mazelio, projetos, revalio, rotasDoProjeto } from './projects';
 import { site } from './site';
+import { vitrine } from './vitrine';
 import { ROTAS_DE_LOJA } from '@/lib/routes';
 
 /**
@@ -195,16 +196,12 @@ describe('projetos', () => {
       morvelio: '6809216107',
       mazelio: '6809216284',
       socialio: '6809216453',
+      'erdavia-wars': '6840126782',
+      'erdavia-royale': '6842131711',
     };
 
     for (const projeto of projetos) {
       const { id, disponibilidade } = projeto;
-      if (id === 'erdavia-wars' || id === 'erdavia-royale') {
-        expect(statusVisivel(projeto)).toBe('EM BREVE');
-        expect(projeto.lancamento).toBeUndefined();
-        expect(disponibilidadeVisivel(projeto)).toEqual([]);
-        continue;
-      }
       expect(disponibilidade).toHaveLength(2);
       expect(disponibilidade.find((loja) => loja.loja === 'appStore')).toMatchObject({
         estado: 'disponivel',
@@ -212,8 +209,21 @@ describe('projetos', () => {
       });
       expect(disponibilidade.find((loja) => loja.loja === 'googlePlay')).toMatchObject({
         estado: 'disponivel',
-        url: 'https://play.google.com/store/apps/details?id=br.com.' + id,
+        url: 'https://play.google.com/store/apps/details?id=br.com.' + id.replace('-', ''),
       });
+    }
+  });
+
+  it('mostra os dois jogos de Erdavia no menu e na vitrine de jogos nas lojas', () => {
+    const { nasLojas, emProducao } = vitrine();
+    for (const id of ['erdavia-wars', 'erdavia-royale'] as const) {
+      const projeto = projetos.find((item) => item.id === id)!;
+      expect(statusVisivel(projeto)).toBe('DISPONÍVEL');
+      expect(disponibilidadeVisivel(projeto)).toEqual(projeto.disponibilidade);
+      expect(atalhosDeJogo.find((item) => item.rotulo === projeto.nome)?.estado).toBe('DISPONÍVEL');
+      expect(nasLojas.find((item) => item.id === id)?.href).toBe(rotasDoProjeto[id].pagina);
+      expect(emProducao.some((item) => item.id === id)).toBe(false);
+      expect(projeto.metaTitulo).not.toMatch(/em breve/i);
     }
   });
 

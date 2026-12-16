@@ -28,7 +28,7 @@ describe('rotas públicas', () => {
     // Inclui clientes e novos produtos, sem as cinco rotas públicas do Dogolio e sem as três do
     // SaaS (catálogo, Espacelio e Doutelio), que viraram software à venda na loja, e com as
     // demonstrações do Torrelio e do Carrelio.
-    expect(TODAS_AS_ROTAS).toHaveLength(91);
+    expect(TODAS_AS_ROTAS).toHaveLength(95);
     expect(TODAS_AS_ROTAS).toContain('/produtos/extensoes');
     expect(TODAS_AS_ROTAS).toContain('/produtos/guardelio');
     expect(TODAS_AS_ROTAS).toContain('/loja');
@@ -123,6 +123,10 @@ describe('rotas públicas', () => {
       '/erdavia-royale/terms',
       '/erdavia-royale/support',
       '/erdavia-royale/delete-account',
+      '/erdavia-dungeons/privacy',
+      '/erdavia-dungeons/terms',
+      '/erdavia-dungeons/support',
+      '/erdavia-dungeons/delete-account',
       // Os programas de Windows: estas vão para o Partner Center da Microsoft.
       '/clearlio/privacy',
       '/clearlio/terms',

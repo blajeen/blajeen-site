@@ -137,6 +137,10 @@ export const ROTAS = {
   erdaviaRoyaleTermos: '/erdavia-royale/terms',
   erdaviaRoyaleSuporte: '/erdavia-royale/support',
   erdaviaRoyaleExclusao: '/erdavia-royale/delete-account',
+  erdaviaDungeonsPrivacidade: '/erdavia-dungeons/privacy',
+  erdaviaDungeonsTermos: '/erdavia-dungeons/terms',
+  erdaviaDungeonsSuporte: '/erdavia-dungeons/support',
+  erdaviaDungeonsExclusao: '/erdavia-dungeons/delete-account',
 } as const;
 
 export type RotaId = keyof typeof ROTAS;
@@ -189,6 +193,10 @@ export const ROTAS_DE_LOJA: readonly Rota[] = [
   ROTAS.erdaviaRoyaleTermos,
   ROTAS.erdaviaRoyaleSuporte,
   ROTAS.erdaviaRoyaleExclusao,
+  ROTAS.erdaviaDungeonsPrivacidade,
+  ROTAS.erdaviaDungeonsTermos,
+  ROTAS.erdaviaDungeonsSuporte,
+  ROTAS.erdaviaDungeonsExclusao,
   // Os programas de Windows entram por último: as de cima já foram para as lojas
   // de aplicativo e mudar a ordem delas não traz benefício nenhum.
   ROTAS.clearlioPrivacidade,

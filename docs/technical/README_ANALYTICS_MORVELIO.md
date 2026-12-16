@@ -217,3 +217,13 @@ Fontes oficiais consultadas em 14/11/2026:
 - [Customer reviews Apple](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-apps-_id_-customerreviews)
 - [Escopo de chaves de equipe Apple](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api)
 - [Vercel Cron](https://vercel.com/docs/cron-jobs/usage-and-pricing)
+
+## Erdavia Dungeons (fonte própria)
+
+Rota `/admin/analytics/erdavia-dungeons` (`?exemplo=1` com números fictícios), no molde do Royale, com abas **Funil**,
+**Retenção**, **Corridas** e **Masmorras e heróis**. Variáveis `ERDAVIA_DUNGEONS_UGS_PROJECT_ID`,
+`ERDAVIA_DUNGEONS_UGS_ENVIRONMENT_ID`, `ERDAVIA_DUNGEONS_UGS_KEY_ID`, `ERDAVIA_DUNGEONS_UGS_SECRET`; tabelas
+`erdavia_dungeons_accounts` e `erdavia_dungeons_snapshots` (migration 013); cron `/api/cron/erdavia-dungeons`
+(`45 10 * * *` = 07:45 Brasília). Lê o item Default `erdavia_dungeons_telemetria_v1` de cada conta
+(`src/lib/analytics/erdavia-dungeons.ts`), gravado pelo Cloud Code `EdTelemetry` (publicado em 16/12/2026). Contrato em
+`erdavia-dungeons/docs/TELEMETRIA.md` §3. Maior chave vencida em faixas: nenhuma +1 vencida no tempo, +1 a +4, +5 a +9, +10 a +14, +15 ou mais.

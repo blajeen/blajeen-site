@@ -1,5 +1,15 @@
 /** English translations for the public legal and support documents. */
 export const englishLegalCopy: Readonly<Record<string, string>> = {
+  'Excluir conta do Ofertonauta': 'Delete your Ofertonauta account',
+  'Excluir conta do Ofertonauta - Blajeen Labs': 'Delete your Ofertonauta account - Blajeen Labs',
+  'Exclua sua conta do Ofertonauta e os dados associados ao seu cadastro.': 'Delete your Ofertonauta account and the data associated with it.',
+  'Excluir pelo site': 'Delete on the website',
+  'Abra a página de exclusão pelo link abaixo.': 'Open the account deletion page using the link below.',
+  'Entre com o mesmo e-mail ou a mesma conta Google que você usa no Ofertonauta.': 'Sign in with the email address or Google account you use in Ofertonauta.',
+  'Leia o aviso, marque a confirmação e selecione Excluir minha conta.': 'Read the notice, check the confirmation box, and select Delete my account.',
+  'Abrir a página de exclusão': 'Open the account deletion page',
+  'A exclusão é permanente e vale para o site e o aplicativo. Ela remove o cadastro, o perfil, os votos, as ofertas salvas, os radares, os alertas e as preferências de notificação.': 'Deletion is permanent and applies to both the website and the app. It removes your account, profile, votes, saved deals, radars, alerts, and notification preferences.',
+  'Se você entrou com o Google, sua conta Google permanece ativa.': 'If you signed in with Google, your Google account remains active.',
   "Sobre o Erdavia Wars": "About Erdavia Wars",
   "Suporte do Erdavia Wars": "Erdavia Wars Support",
   "Privacidade do Erdavia Wars": "Erdavia Wars Privacy",

@@ -41,6 +41,16 @@ function Bloco({ bloco }: { bloco: LegalBlock }) {
         </p>
       );
 
+    case 'link':
+      return (
+        <a
+          href={bloco.href}
+          className="alvo-toque mt-6 inline-flex items-center border-b border-signal/60 pb-1 text-[1.05rem] text-paper transition-colors duration-150 hover:text-signal"
+        >
+          {bloco.rotulo}
+        </a>
+      );
+
     case 'contato':
       return bloco.email.definido ? (
         <p className="mt-6">

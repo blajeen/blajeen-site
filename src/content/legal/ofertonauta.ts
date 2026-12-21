@@ -101,18 +101,21 @@ export const termosOfertonauta = documento('termos', ROTAS.ofertonautaTermos,
     ] },
   ]);
 
-export const exclusaoOfertonauta = documento('exclusao', ROTAS.ofertonautaExclusao,
-  'Excluir conta do Ofertonauta', 'Como solicitar a exclusão da conta e dos dados vinculados ao Ofertonauta.', [
-    { id: 'pedido', titulo: 'Solicitar exclusão da conta', blocos: [
-      { tipo: 'passos', itens: ['Envie um e-mail ao canal abaixo com o assunto Ofertonauta — excluir conta.', 'Prefira enviar pelo mesmo endereço usado no cadastro. Informe o apelido para ajudar a localizar a conta.', 'Diga expressamente se deseja excluir a conta inteira e os dados associados ou apenas um conteúdo específico.', 'A equipe confirma o controle da conta e esclarece o tratamento do conteúdo público e de eventuais registros que precisem ser preservados. Não envie senha nem código de login.'] },
-      { tipo: 'contato', rotulo: 'Solicitar exclusão — Ofertonauta / Blajeen Labs', email: site.emailOfertonauta, assunto: 'Ofertonauta — excluir conta' },
-    ] },
-    { id: 'abrangencia', titulo: 'Quais dados entram no pedido', blocos: [
-      { tipo: 'paragrafo', texto: 'O pedido de exclusão da conta abrange o cadastro e os dados pessoais associados: perfil, votos, salvos, alertas, notificações e vínculos de conteúdo publicado. Comentários e ofertas associados devem ser removidos ou desassociados quando aplicável. A equipe informa eventuais exceções justificadas de retenção, sua finalidade e duração.' },
-      { tipo: 'paragrafo', texto: 'Sair da conta e desinstalar o aplicativo não apagam os dados do servidor. A exclusão do Ofertonauta não exclui uma conta na loja externa nem a conta Google usada para entrar.' },
-    ] },
-    { id: 'estado', titulo: 'Disponibilidade e prazo', blocos: [
-      { tipo: 'paragrafo', texto: 'O aplicativo examinado ainda não oferece um botão interno para iniciar a exclusão. Esta página disponibiliza o canal web de solicitação; ela não substitui a implementação do início de exclusão dentro do app antes da distribuição nas lojas.' },
-      { tipo: 'pendente', bloqueador: 'prazoExclusao', explicacao: 'O prazo de atendimento, o procedimento operacional e o tratamento dos backups devem ser confirmados pelo responsável. Nenhuma exclusão foi executada apenas por abrir esta página.' },
-    ] },
-  ]);
+export const exclusaoOfertonauta = {
+  ...documento('exclusao', ROTAS.ofertonautaExclusao,
+    'Excluir conta do Ofertonauta', 'Exclua sua conta do Ofertonauta e os dados associados ao seu cadastro.', [
+      { id: 'pedido', titulo: 'Excluir pelo site', blocos: [
+        { tipo: 'passos', itens: [
+          'Abra a página de exclusão pelo link abaixo.',
+          'Entre com o mesmo e-mail ou a mesma conta Google que você usa no Ofertonauta.',
+          'Leia o aviso, marque a confirmação e selecione Excluir minha conta.',
+        ] },
+        { tipo: 'link', href: 'https://www.ofertonauta.com.br/excluir-conta', rotulo: 'Abrir a página de exclusão' },
+      ] },
+      { id: 'abrangencia', titulo: 'O que é apagado', blocos: [
+        { tipo: 'paragrafo', texto: 'A exclusão é permanente e vale para o site e o aplicativo. Ela remove o cadastro, o perfil, os votos, as ofertas salvas, os radares, os alertas e as preferências de notificação.' },
+        { tipo: 'paragrafo', texto: 'Se você entrou com o Google, sua conta Google permanece ativa.' },
+      ] },
+    ]),
+  atualizacao: definido('21 de dezembro de 2026', 'Página pública de exclusão do Ofertonauta.'),
+};

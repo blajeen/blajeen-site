@@ -111,6 +111,7 @@ export type LegalBlock =
   | { readonly tipo: 'lista'; readonly itens: readonly string[] }
   | { readonly tipo: 'passos'; readonly itens: readonly string[] }
   | { readonly tipo: 'destaque'; readonly texto: string }
+  | { readonly tipo: 'link'; readonly rotulo: string; readonly href: string }
   | { readonly tipo: 'contato'; readonly rotulo: string; readonly email: Campo<string>; readonly assunto?: string }
   | { readonly tipo: 'pendente'; readonly bloqueador: BloqueadorId; readonly explicacao: string };
 

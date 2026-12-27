@@ -10,7 +10,7 @@ describe('aba do Erdavia Dungeons', () => {
   it('sem dados mostra "aguardando os primeiros jogadores" no topo e nas abas, com o que falta configurar', () => {
     render(<ErdaviaDungeonsAnalytics data={{ status: 'missing', data: null, message: 'Configure ERDAVIA_DUNGEONS_UGS_PROJECT_ID.', checkedAt }} />);
     expect(screen.getByRole('region', { name: 'Resumo do que importa' })).toHaveTextContent(AGUARDANDO);
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Funil', 'Retenção', 'Corridas', 'Masmorras e heróis']);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Funil', 'Retenção', 'Corridas', 'Onde param', 'Masmorras e heróis']);
     expect(screen.getByRole('tabpanel')).toHaveTextContent('ERDAVIA_DUNGEONS_UGS_PROJECT_ID');
   });
   it('coleta sem nenhum registro ainda também aguarda', () => {
@@ -27,7 +27,15 @@ describe('aba do Erdavia Dungeons', () => {
     for (const t of ['Voltaram por notificação', 'Presentes de retorno', 'Avaliação', '1.0.1']) expect(screen.getByRole('tabpanel')).toHaveTextContent(t);
     await userEvent.click(screen.getByRole('tab', { name: 'Corridas' }));
     for (const t of ['Vencida no tempo', 'Abandonada', '+15 ou mais']) expect(screen.getByRole('tabpanel')).toHaveTextContent(t);
+    await userEvent.click(screen.getByRole('tab', { name: 'Onde param' }));
+    for (const t of ['Continuaram de onde pararam', 'Terras de Ourim · mapa 2', 'Masmorra demonstrativa · mapa 1']) expect(screen.getByRole('tabpanel')).toHaveTextContent(t);
     await userEvent.click(screen.getByRole('tab', { name: 'Masmorras e heróis' }));
-    for (const t of ['Cova', 'Knight']) expect(screen.getByRole('tabpanel')).toHaveTextContent(t);
+    for (const t of ['Galerias da Cova Alva', 'Knight']) expect(screen.getByRole('tabpanel')).toHaveTextContent(t);
+  });
+  it('retrato gravado antes destes campos, ou sem ninguém na 1.0.2: a aba avisa em vez de quebrar', async () => {
+    const old = demoDungeons(); delete old.data!.stops;
+    render(<ErdaviaDungeonsAnalytics data={old} />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Onde param' }));
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Aguardando a versão 1.0.2');
   });
 });

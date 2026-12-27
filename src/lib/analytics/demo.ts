@@ -60,17 +60,21 @@ export function demoRoyale(): Source<RoyaleSnapshot> {
 export function demoDungeons(): Source<DungeonsSnapshot> {
   const now = new Date(); const t = Math.floor(now.getTime() / 1000); const day = 86400;
   const heroes = ['hero.knight', 'hero.mage', 'hero.archer', 'hero.rogue', 'hero.cleric'];
-  const dungeons = ['cova', 'ourim', 'junco', 'marcos', 'sorne', 'castle1', 'castle2'];
+  const dungeons = ['cova', 'ourim', 'junco', 'marcos', 'sorne', 'castelo1', 'castelo2'];
   const rows: DungeonsRow[] = Array.from({ length: 240 }, (_, i) => {
     const first = t - (i * 7919 % 40) * day - (i % 24) * 3600; const done = Math.min(3, 1 + (i * 13 % 4)); const real = done >= 2 && i % 6 !== 0;
     const days = [0, ...(i % 2 ? [1] : []), ...(i % 3 === 0 ? [2, 3] : []), ...(i % 5 === 0 ? [7] : []), ...(i % 11 === 0 ? [30] : []), ...(i % 4 === 0 ? [Math.floor((t - first) / day)] : [])].filter((d) => d * day <= t - first);
     const runs = real ? 1 + (i * 11 % 30) : 0; const won = Math.floor(runs * 0.6); const late = Math.floor(runs * 0.3);
-    const record = { v: 1, ver: i % 4 === 0 ? '1.0.0' : '1.0.1', first, real: real ? first + 500 : 0, days, runs, seconds: runs * (240 + (i % 90)),
+    const record = { v: 1, ver: i % 4 === 0 ? '1.0.1' : '1.0.2', first, real: real ? first + 500 : 0, days, runs, seconds: runs * (240 + (i % 90)),
       outcomes: [won, late, runs - won - late], keyMax: real ? (i * 7 % 18) : 0,
       onb: Object.fromEntries(['setup', 'demo', 'name'].slice(0, done).map((s, k) => [s, [first + k * 200, first + k * 200 + 40 + (i + k * 17) % 160]])),
       dungeons: real ? Object.fromEntries(dungeons.map((d, k) => [d, Math.max(0, Math.floor(runs * (7 - k) / 28) - (i % 2))])) : {},
       heroes: real ? Object.fromEntries(heroes.map((h, k) => [h, Math.max(0, Math.floor(runs * (5 - k) / 15) - (i % 2))])) : {},
-      notif: i % 9 === 0 ? 1 + (i % 3) : 0, gifts: i % 13 === 0 ? 3 : 0, review: i % 5 === 0 ? [1, i % 10 === 0 ? 1 : 0] : [0, 0] };
+      notif: i % 9 === 0 ? 1 + (i % 3) : 0, gifts: i % 13 === 0 ? 3 : 0, review: i % 5 === 0 ? [1, i % 10 === 0 ? 1 : 0] : [0, 0],
+      // A 1.0.1 ainda não mandava onde a pessoa para.
+      ...(i % 4 === 0 ? {} : { begun: runs + (i % 3), resumed: i % 6 === 1 ? 1 : 0, cuts: [i % 3 === 1 ? 1 : 0, i % 14 === 1 ? 1 : 0],
+        stops: real ? { [`${dungeons[i * i % 7]}.${1 + (i % 2)}`]: 1 + (i % 2), ...(i % 3 === 1 ? { 'ourim.2': 1 } : {}) } : {},
+        open: i % 7 === 0 ? { dungeon: 'demo', key: 0, map: 1, seconds: 95, falls: 1, where: i % 5 === 0 ? 0 : 1 } : i % 8 === 1 ? { dungeon: 'cova', key: 0, map: 2, seconds: 300, falls: 2, where: 1 } : null }) };
     return { createdAt: first, lastLoginAt: first + days.at(-1)! * day, linked: false, summary: summarizeDungeons(record) };
   });
   return { status: 'ok', data: aggregateDungeons(rows, t, { read: 31, failed: 0, pending: 0 }), message: '', checkedAt: now.toISOString() };

@@ -9,8 +9,16 @@ import styles from './MorvelioAnalytics.module.css';
 export const AGUARDANDO = 'Aguardando os primeiros jogadores';
 const clock = (s: number | null) => (s === null ? '—' : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`);
 const share = ([part, whole]: [number, number]) => pct(part, whole);
-// shortcut: nome tirado da chave; trocar por catálogo quando o site tiver os nomes do jogo
+/** Nomes do jogo (EdDungeons.All); masmorra nova fora daqui aparece com o nome tirado do id. */
+const DUNGEONS: Record<string, string> = {
+  demo: 'Masmorra demonstrativa', ourim: 'Terras de Ourim', cova: 'Galerias da Cova Alva', cova2: 'Coração da Cova Alva', junco: 'Margens do Junco', sorne: 'Sorvedouro do Sorne', marenne: 'Rota de Marenne',
+  roda: 'Engrenagens da Grande Roda', roda2: 'Fornalha da Grande Roda', marcos: 'Marcos da Roda', castelo1: 'Pátio de Velidor', velidor: 'Portas de Velidor', castelo2: 'Salões de Velidor', castelo3: 'Trono de Velidor',
+};
+// shortcut: nome do herói tirado da chave; trocar por catálogo quando o site tiver os nomes do jogo
 const label = (key: string) => key.split('.').at(-1)!.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const dungeon = (id: string) => DUNGEONS[id] ?? label(id);
+/** "ourim.2" → "Terras de Ourim · mapa 2" */
+const place = (at: string) => { const dot = at.lastIndexOf('.'); return `${dungeon(at.slice(0, dot))} · mapa ${at.slice(dot + 1)}`; };
 function headlines(u: DungeonsSnapshot | null): Headline[] {
   const named = u?.funnel.find((f) => f.id === 'name')?.count ?? 0;
   const items: Array<[string, string, string]> = u ? [
@@ -74,8 +82,17 @@ export function ErdaviaDungeonsAnalytics({ data, demo = false }: { data: Source<
         </Panel>
       </div>
     </>) },
+    { id: 'paradas', label: 'Onde param', content: tab(({ stops: s }) => (s?.players ? <>
+      <Panel title="Quem fecha o jogo no meio" detail={`${number(s.players, 0)} jogadores na versão 1.0.2 ou mais nova, a primeira que registra isto`}><Tiles items={[
+        { label: 'Corridas começadas', value: number(s.begun, 0), detail: 'Sem contar a masmorra demonstrativa' },
+        { label: 'Fecharam no meio e reabriram', value: number(s.cuts[0]! + s.cuts[1]!, 0), detail: `${number(s.cuts[1]!, 0)} com o jogo na tela, provável travamento` },
+        { label: 'Continuaram de onde pararam', value: pct(s.resumed, s.cuts[0]! + s.cuts[1]!), detail: `${number(s.resumed, 0)} corridas retomadas depois de reabrir o jogo` },
+        { label: 'Pararam no meio e não voltaram', value: number(s.gone, 0), detail: `Há mais de um dia sem entrar · ${number(s.goneOnScreen, 0)} com o jogo na tela, possível travamento` },
+      ]} /></Panel>
+      <Panel title="Mapas onde mais param" detail="15 mapas com mais paradas · soma quem abandonou, quem fechou o jogo no meio e quem não voltou">{s.places.length ? <Table head={['Mapa', 'Paradas', 'Não voltaram', '% das paradas']} rows={s.places.map((p) => [place(p.at), number(p.stops, 0), number(p.gone, 0), pct(p.stops, s.total)])} /> : <p className={styles.empty}>Ninguém parou no meio de uma corrida ainda.</p>}</Panel>
+    </> : <Panel title="Aguardando a versão 1.0.2" detail="As versões anteriores do jogo não registram onde a pessoa para."><p className={styles.empty}>A aba se enche na primeira coleta depois que alguém jogar a 1.0.2.</p></Panel>)) },
     { id: 'masmorras', label: 'Masmorras e heróis', content: tab((u) => <div className={styles.two}>
-      <Panel title="Masmorras mais jogadas" detail="15 masmorras com mais corridas · % de todas as corridas">{u.dungeons.length ? <Table head={['Masmorra', 'Corridas', '% das corridas']} rows={u.dungeons.map((d) => [label(d.id), number(d.runs, 0), pct(d.runs, u.dungeonRuns)])} /> : <p className={styles.empty}>Nenhuma corrida de verdade ainda.</p>}</Panel>
+      <Panel title="Masmorras mais jogadas" detail="15 masmorras com mais corridas · % de todas as corridas">{u.dungeons.length ? <Table head={['Masmorra', 'Corridas', '% das corridas']} rows={u.dungeons.map((d) => [dungeon(d.id), number(d.runs, 0), pct(d.runs, u.dungeonRuns)])} /> : <p className={styles.empty}>Nenhuma corrida de verdade ainda.</p>}</Panel>
       <Panel title="Heróis mais jogados" detail="15 heróis mais escolhidos · % de todas as corridas">{u.heroes.length ? <Table head={['Herói', 'Corridas', '% das corridas']} rows={u.heroes.map((h) => [label(h.hero), number(h.picks, 0), pct(h.picks, u.heroPicks)])} /> : <p className={styles.empty}>Nenhuma corrida de verdade ainda.</p>}</Panel>
     </div>) },
   ];

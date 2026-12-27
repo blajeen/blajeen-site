@@ -41,6 +41,20 @@ describe('registro erdavia_dungeons_telemetria_v1', () => {
     expect(s.versions).toEqual([{ ver: '1.0.1', players: 2 }, { ver: 'sem versão', players: 1 }, { ver: '1.0.0', players: 1 }]);
     expect(s.onboardingSeconds[0]).toEqual({ id: 'setup', label: 'Idade e carregamento', median: 60 });
   });
+  it('onde param: paradas contadas, corrida em aberto só depois de um dia fora, e versões antigas de fora', () => {
+    const play = { begun: 5, resumed: 1, cuts: [2, 1], stops: { 'ourim.2': 3, 'RUIM.1': 9 }, open: { dungeon: 'ourim', key: 0, map: 2, seconds: 90, falls: 1, where: 0 } };
+    expect(summarizeDungeons({ first: now, ...play })?.play).toEqual({ begun: 5, resumed: 1, cuts: [2, 1], stops: { 'ourim.2': 3 }, open: { at: 'ourim.2', where: 0 } });
+    expect(summarizeDungeons({ first: now, ...play, open: { dungeon: '<b>', map: 1 } })?.play?.open).toBeNull();
+    expect(summarizeDungeons({ first: now, ...play, open: null })?.play?.open).toBeNull();
+    const seen = (ago: number, extra: object) => ({ ...row({ first: now - 9 * DAY, ...play, ...extra }), lastLoginAt: now - ago });
+    const s = aggregateDungeons([
+      seen(3 * DAY, {}), // não voltou: conta mais uma em ourim.2
+      seen(3600, {}), // pode estar jogando
+      seen(3 * DAY, { stops: { 'cova.1': 1 }, open: { dungeon: 'cova', map: 1, where: 2 } }), // já contada
+      row({ first: now, runs: 4 }),
+    ], now, { read: 4, failed: 0, pending: 0 });
+    expect(s.stops).toEqual({ players: 3, begun: 15, resumed: 3, cuts: [6, 3], gone: 1, goneOnScreen: 1, total: 8, places: [{ at: 'ourim.2', stops: 7, gone: 1 }, { at: 'cova.1', stops: 1, gone: 0 }] });
+  });
   it('o exemplo passa pelo mesmo resumo e agregador', () => { expect(demoDungeons().data?.players).toBe(240); });
 });
 

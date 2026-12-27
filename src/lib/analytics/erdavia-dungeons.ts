@@ -8,7 +8,10 @@ import type { Daily } from './types';
  * o site guarda só o resumo anônimo desse registro e mostra agregados.
  */
 export const ERDAVIA_DUNGEONS_KEY = 'erdavia_dungeons_telemetria_v1';
-/** Suba quando mudar a regra do resumo: a coleta seguinte relê todos os registros. */
+/**
+ * Suba quando mudar a regra do resumo: a coleta seguinte relê todos os registros (e gasta a cota de leituras do Unity).
+ * `play` entrou sem subir: só a 1.0.2 do jogo manda esses campos, e quem a abre é relido pelo login novo.
+ */
 export const ERDAVIA_DUNGEONS_RULE = 1;
 const DAY = 86400;
 const MAX_DAY = 60;
@@ -19,11 +22,15 @@ export const OUTCOMES = ['Vencida no tempo', 'Fora do tempo', 'Abandonada'];
 /** Faixas da maior chave vencida; a última não tem teto. */
 export const KEY_BANDS: Array<[string, number, number]> = [['Nenhuma +1 no tempo', 0, 0], ['+1 a +4', 1, 4], ['+5 a +9', 5, 9], ['+10 a +14', 10, 14], ['+15 ou mais', 15, Infinity]];
 
+/** Onde a pessoa para (contrato §3, jogo 1.0.2 em diante). `cuts`: fechou em segundo plano, fechou com o jogo na tela. `open.where`: 0 na tela, 1 em segundo plano, 2 já contada em `cuts` e `stops`. */
+export type DungeonsPlay = { begun: number; resumed: number; cuts: number[]; stops: Record<string, number>; open: { at: string; where: number } | null };
 /** Resumo anônimo de uma conta: o registro do jogo já validado, sem nada que identifique o jogador. */
 export type DungeonsSummary = {
   first: number; ver: string; onb: Record<string, number | null>; real: boolean; days: number[];
   runs: number; seconds: number; outcomes: number[]; keyMax: number;
   dungeons: Record<string, number>; heroes: Record<string, number>; notif: number; gifts: number; review: [number, number];
+  /** Falta nos registros de versões do jogo anteriores à 1.0.2. */
+  play?: DungeonsPlay | undefined;
 };
 export type DungeonsRow = { createdAt: number; lastLoginAt: number; linked: boolean; summary: DungeonsSummary | null };
 export type DungeonsSnapshot = {
@@ -42,6 +49,8 @@ export type DungeonsSnapshot = {
   notif: { players: number; opens: number; returned: number };
   gifts: { players: number; total: number };
   review: { asked: number; yes: number; players: number };
+  /** Falta nos retratos gravados antes de o site ler estes campos. */
+  stops?: { players: number; begun: number; resumed: number; cuts: number[]; gone: number; goneOnScreen: number; total: number; places: Array<{ at: string; stops: number; gone: number }> };
 };
 
 const n = (v: unknown, max = 1e9) => { const x = Math.trunc(Number(v)); return Number.isFinite(x) && x > 0 ? Math.min(x, max) : 0; };
@@ -49,6 +58,11 @@ const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? v
 const arr = (v: unknown, length: number, max: number) => Array.from({ length }, (_, i) => n((Array.isArray(v) ? v : [])[i], max));
 // shortcut: no máximo 64 ids por mapa, para um cliente adulterado não inchar o banco; subir se o jogo passar disso
 const ids = (v: unknown) => Object.fromEntries(Object.entries(obj(v)).filter(([k]) => /^[a-z0-9_.]{1,40}$/.test(k)).map(([k, x]) => [k, n(x, 1e5)]).filter(([, x]) => x).slice(0, 64));
+const play = (r: Record<string, unknown>): DungeonsPlay | undefined => {
+  if (!('begun' in r)) return undefined;
+  const open = obj(r.open); const at = `${open.dungeon}.${n(open.map, 99)}`;
+  return { begun: n(r.begun, 1e5), resumed: n(r.resumed, 1e5), cuts: arr(r.cuts, 2, 1e5), stops: ids(r.stops), open: open.dungeon && /^[a-z0-9_.]{1,40}$/.test(at) ? { at, where: n(open.where, 2) } : null };
+};
 /** Lê o registro do jogo como dado não confiável (o cliente escreve): números fora da faixa viram 0, chaves estranhas somem. */
 export function summarizeDungeons(record: unknown): DungeonsSummary | null {
   const r = obj(record);
@@ -63,7 +77,7 @@ export function summarizeDungeons(record: unknown): DungeonsSummary | null {
     first, ver: typeof r.ver === 'string' && /^[0-9A-Za-z._-]{1,20}$/.test(r.ver) ? r.ver : '', onb, real: n(r.real, 4e9) > 0,
     days: [...new Set((Array.isArray(r.days) ? r.days : []).map((d) => Math.trunc(Number(d))).filter((d) => d >= 0 && d <= MAX_DAY))].sort((a, b) => a - b),
     runs: n(r.runs, 1e5), seconds: n(r.seconds, 1e8), outcomes: arr(r.outcomes, 3, 1e5), keyMax: n(r.keyMax, 1e3),
-    dungeons: ids(r.dungeons), heroes: ids(r.heroes), notif: n(r.notif, 1e5), gifts: n(r.gifts, 1e3), review: [asked!, Math.min(yes!, asked!)],
+    dungeons: ids(r.dungeons), heroes: ids(r.heroes), notif: n(r.notif, 1e5), gifts: n(r.gifts, 1e3), review: [asked!, Math.min(yes!, asked!)], play: play(r),
   };
 }
 
@@ -71,6 +85,18 @@ const median = (values: number[]) => { const s = [...values].sort((a, b) => a - 
 const count = <K>(keys: K[]) => { const m = new Map<K, number>(); for (const k of keys) m.set(k, (m.get(k) ?? 0) + 1); return m; };
 const sum = (maps: Array<Record<string, number>>) => { const m = new Map<string, number>(); for (const x of maps) for (const [k, v] of Object.entries(x)) m.set(k, (m.get(k) ?? 0) + v); return m; };
 const top = (m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 15);
+/** Uma corrida em aberto só conta como parada depois de um dia sem login; antes disso a pessoa pode estar jogando. */
+function stopsOf(rows: DungeonsRow[], now: number): NonNullable<DungeonsSnapshot['stops']> {
+  const ps = rows.flatMap((r) => (r.summary?.play ? [{ ...r.summary.play, away: now - r.lastLoginAt > DAY }] : []));
+  const left = ps.flatMap((p) => (p.away && p.open && p.open.where !== 2 ? [p.open] : []));
+  const gone = count(left.map((o) => o.at));
+  const places = sum([...ps.map((p) => p.stops), ...left.map((o) => ({ [o.at]: 1 }))]);
+  return {
+    players: ps.length, begun: ps.reduce((a, p) => a + p.begun, 0), resumed: ps.reduce((a, p) => a + p.resumed, 0), cuts: [0, 1].map((i) => ps.reduce((a, p) => a + p.cuts[i]!, 0)),
+    gone: left.length, goneOnScreen: left.filter((o) => o.where === 0).length, total: [...places.values()].reduce((a, v) => a + v, 0),
+    places: top(places).map(([at, stops]) => ({ at, stops, gone: gone.get(at) ?? 0 })),
+  };
+}
 export function aggregateDungeons(rows: DungeonsRow[], now: number, run: { read: number; failed: number; pending: number }): DungeonsSnapshot {
   const ps = rows.flatMap((r) => (r.summary ? [r.summary] : []));
   const today = dateInZone(new Date(now * 1000));
@@ -108,6 +134,7 @@ export function aggregateDungeons(rows: DungeonsRow[], now: number, run: { read:
     notif: { players: notified.length, opens: notified.reduce((a, p) => a + p.notif, 0), returned: ps.filter((p) => p.days.some((d) => d > 0)).length },
     gifts: { players: gifted.length, total: gifted.reduce((a, p) => a + p.gifts, 0) },
     review: { asked: ps.reduce((a, p) => a + p.review[0], 0), yes: ps.reduce((a, p) => a + p.review[1], 0), players: ps.filter((p) => p.review[0] > 0).length },
+    stops: stopsOf(rows, now),
   };
 }
 
